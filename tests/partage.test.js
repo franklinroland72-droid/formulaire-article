@@ -4,7 +4,8 @@ import {
   idDocument,
   lirePartage,
   PARTAGE_EDITEUR,
-  PARTAGE_NON_MODIFIABLE,
+  PARTAGE_COMMENTATEUR,
+  PARTAGE_LECTEUR,
   PARTAGE_PRIVE,
   PARTAGE_INCONNU,
 } from '../js/core/googleDocs.js';
@@ -12,19 +13,29 @@ import { creerVerificateurPartage } from '../js/googleDocsPartage.js';
 
 const ID = '1jFpKBN1u8u_0iq1xd5lXp6gn2ROH0d09HjKAmr7elWY';
 const LIEN = `https://docs.google.com/document/d/${ID}/edit?tab=t.0`;
-const page = (marqueur) => `<script>var _docs_flag_initialData={"docs-ecm":true,${marqueur},"docs-mwid":true};</script>`;
+const page = (marqueur, barreOutils = false) =>
+  `<script>var _docs_flag_initialData={"docs-ecm":true,${marqueur},"docs-mwid":true};</script>` +
+  (barreOutils ? '<div id="docs-toolbar" role="toolbar"></div>' : '');
 
 describe('Partage : lecture de la réponse de Google', () => {
   test("extrait l'identifiant du document", () => {
     assert.equal(idDocument(LIEN), ID);
   });
 
-  test('modifiable par tous ceux qui ont le lien', () => {
-    assert.equal(lirePartage({ status: 200 }, page('"docs-smheo":true')), PARTAGE_EDITEUR);
+  test('éditeur : modifiable par tous ceux qui ont le lien', () => {
+    assert.equal(lirePartage({ status: 200 }, page('"docs-smheo":true', true)), PARTAGE_EDITEUR);
   });
 
-  test('lecteur ou commentateur', () => {
-    assert.equal(lirePartage({ status: 200 }, page('"docs-smheo":false')), PARTAGE_NON_MODIFIABLE);
+  test('commentateur : barre d\'outils sans droit de modification', () => {
+    assert.equal(lirePartage({ status: 200 }, page('"docs-smheo":false', true)), PARTAGE_COMMENTATEUR);
+  });
+
+  test('barre d\'outils seule (valeur docs-smheo disparue) : au moins commentateur', () => {
+    assert.equal(lirePartage({ status: 200 }, page('"docs-autre":true', true)), PARTAGE_COMMENTATEUR);
+  });
+
+  test('lecteur : ni modification ni barre d\'outils', () => {
+    assert.equal(lirePartage({ status: 200 }, page('"docs-smheo":false')), PARTAGE_LECTEUR);
   });
 
   test('privé : 401, 403, 404 ou redirection vers la connexion', () => {
@@ -45,7 +56,7 @@ describe('Partage : appel à Google', () => {
     const verifier = creerVerificateurPartage({
       fetch: async (url, init) => {
         appels.push({ url, init });
-        return { status: 200, text: async () => page('"docs-smheo":true') };
+        return { status: 200, text: async () => page('"docs-smheo":true', true) };
       },
     });
     assert.equal(await verifier(LIEN), PARTAGE_EDITEUR);

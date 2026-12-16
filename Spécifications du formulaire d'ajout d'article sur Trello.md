@@ -16,7 +16,7 @@ Le formulaire compte trois champs obligatoires et trois champs optionnels.
 | Nom de l'article | Oui | Texte sur une ligne, 150 caractères max | Titre de la carte |
 | Auteur | Oui | Texte sur une ligne, 100 caractères max | Description, ligne Auteur |
 | Lien du document | Oui | Adresse web | Description, ligne Document |
-| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, section Résumé |
+| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, section Description |
 | Date limite de relecture | Non | Sélecteur de date | Échéance de la carte |
 | Colonne | Non | Liste déroulante des colonnes du tableau, « En écriture » présélectionnée | Colonne où la carte est placée |
 
@@ -30,7 +30,7 @@ Tous les champs sont contrôlés à la validation, et toutes les erreurs sont si
 | --- | --- | --- |
 | Nom de l'article | Non vide, 150 caractères max, aucune carte ouverte du même nom sur le tableau | Champ vide ou rempli d'espaces, nom déjà utilisé |
 | Auteur | Non vide, 100 caractères max | Champ vide ou rempli d'espaces |
-| Lien du document | Non vide, lien d'édition Google Docs, document modifiable par tous ceux qui ont le lien | Champ vide, lien qui n'est pas un Google Docs, lien de lecture seule, document privé ou non modifiable |
+| Lien du document | Non vide, lien d'édition Google Docs, document que tous ceux qui ont le lien peuvent commenter ou modifier | Champ vide, lien qui n'est pas un Google Docs, lien de lecture seule, document privé ou en lecture seule |
 | Description | 2 000 caractères max | Texte trop long |
 | Date limite de relecture | Date valide, aujourd'hui ou plus tard | Date passée |
 | Colonne | Colonne existante du tableau | Colonne supprimée entre l'ouverture du formulaire et l'envoi |
@@ -45,18 +45,24 @@ Seuls les liens Google Docs sont acceptés. Un lien est accepté s'il a la forme
 
 ### Partage du document
 
-Un lien en /edit peut pointer vers un document privé ou partagé en lecture seule. Le formulaire vérifie donc aussi le partage réel du document : il doit être réglé sur « Tous les utilisateurs disposant du lien : Éditeur ».
+Un lien en /edit peut pointer vers un document privé ou partagé en lecture seule. Le formulaire vérifie donc aussi le partage réel du document : il doit être réglé sur « Tous les utilisateurs disposant du lien », en **Commentateur** ou en **Éditeur**.
 
 Pour cela, le formulaire lit la page /edit du document comme un visiteur anonyme, sans clé API, sans compte Google et sans les cookies du membre. Cette lecture part en même temps que celle du tableau Trello.
 
-| Réponse de Google | Effet |
-| --- | --- |
-| Document modifiable par un visiteur anonyme | Accepté |
-| Document en lecture ou en commentaire seulement | Refusé |
-| Document privé (erreur 401, 403, 404 ou redirection vers la connexion) | Refusé |
-| Indice introuvable dans la page, Google ne répond pas en 10 secondes, autre erreur | Accepté, avec un avertissement |
+| Réponse de Google | Partage | Effet |
+| --- | --- | --- |
+| Le visiteur peut modifier | Éditeur | Accepté |
+| Le visiteur peut commenter mais pas modifier | Commentateur | Accepté |
+| Le visiteur peut seulement lire | Lecteur | Refusé |
+| Erreur 401, 403, 404 ou redirection vers la connexion | Privé | Refusé |
+| Indices introuvables, Google ne répond pas en 10 secondes, autre erreur | Inconnu | Accepté, avec un avertissement |
 
-L'indice lu dans la page est la valeur interne `docs-smheo` : `true` si le visiteur peut modifier, `false` sinon. Elle a été vérifiée en décembre 2026 en changeant le partage d'un même document (Lecteur, Éditeur, Commentateur). Google ne la documente pas et peut la changer : c'est pourquoi son absence ne bloque jamais l'envoi.
+Deux indices sont lus dans la page :
+
+- la valeur interne `docs-smheo`, qui vaut `true` seulement si le visiteur peut modifier ;
+- la barre d'outils du document (`id="docs-toolbar"`), présente pour un éditeur ou un commentateur, absente pour un lecteur.
+
+Ils ont été vérifiés en décembre 2026 en changeant le partage d'un même document (Lecteur, Éditeur, Commentateur). Google ne les documente pas et peut les changer : c'est pourquoi leur absence ne bloque jamais l'envoi.
 
 ## Carte créée
 
@@ -72,13 +78,13 @@ La carte est créée en un seul appel à Trello, avec son titre, sa description,
 
 ### Modèle de description
 
-La description est écrite par le code, jamais par le contributeur. La section Résumé n'apparaît que si le champ Description est rempli.
+La description est écrite par le code, jamais par le contributeur. La section Description n'apparaît que si le champ Description est rempli.
 
 ```markdown
 **Auteur :** Marie Dupont
 **Document :** [Ouvrir le document](https://docs.google.com/document/d/…/edit)
 
-### Résumé
+### Description
 Texte saisi dans le champ Description.
 ```
 
@@ -98,7 +104,7 @@ Le message commence toujours par « L'article n'a pas été ajouté. », suivi d
 | Lien vide | Le lien du document est obligatoire. |
 | Lien qui n'est pas un Google Docs | Le lien du document doit être un lien Google Docs. |
 | Lien de lecture seule | Le lien du document est un lien de lecture : copiez le lien depuis le document ouvert en mode édition. |
-| Document privé ou non modifiable par tous | Le document n'est pas modifiable par tous : dans Google Docs, Partager → Accès général → « Tous les utilisateurs disposant du lien » → Éditeur. |
+| Document privé ou en lecture seule | Le document n'est pas ouvert aux commentaires : dans Google Docs, Partager → Accès général → « Tous les utilisateurs disposant du lien » → Commentateur ou Éditeur. |
 | Description trop longue | La description dépasse 2 000 caractères. |
 | Date passée | La date limite de relecture est déjà passée. |
 | Colonne introuvable | La colonne choisie n'existe plus : rechargez la page. |
@@ -108,7 +114,7 @@ Le message commence toujours par « L'article n'a pas été ajouté. », suivi d
 
 Le message affiché est « Article envoyé sur le Trello, dans la colonne X. », où X est le nom de la colonne. Le formulaire est ensuite vidé, prêt pour un nouvel article.
 
-Si le partage du document n'a pas pu être vérifié, le message ajoute : « Le partage du document n'a pas pu être vérifié : assurez-vous qu'il est modifiable par tous ceux qui ont le lien. »
+Si le partage du document n'a pas pu être vérifié, le message ajoute : « Le partage du document n'a pas pu être vérifié : assurez-vous que tous ceux qui ont le lien peuvent le commenter ou le modifier. »
 
 ## Sécurité et contraintes techniques
 

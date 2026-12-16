@@ -12,8 +12,8 @@ export const ERREURS = Object.freeze({
   LIEN_PAS_GOOGLE_DOCS: 'Le lien du document doit être un lien Google Docs.',
   LIEN_LECTURE_SEULE:
     'Le lien du document est un lien de lecture : copiez le lien depuis le document ouvert en mode édition.',
-  LIEN_NON_MODIFIABLE:
-    "Le document n'est pas modifiable par tous : dans Google Docs, Partager → Accès général → « Tous les utilisateurs disposant du lien » → Éditeur.",
+  LIEN_PARTAGE_INSUFFISANT:
+    "Le document n'est pas ouvert aux commentaires : dans Google Docs, Partager → Accès général → « Tous les utilisateurs disposant du lien » → Commentateur ou Éditeur.",
   DESCRIPTION_TROP_LONGUE: 'La description dépasse 2 000 caractères.',
   DATE_INVALIDE: "La date limite de relecture n'est pas une date valide.",
   DATE_PASSEE: 'La date limite de relecture est déjà passée.',
@@ -22,7 +22,7 @@ export const ERREURS = Object.freeze({
 });
 
 export const AVERTISSEMENT_PARTAGE_NON_VERIFIE =
-  "Le partage du document n'a pas pu être vérifié : assurez-vous qu'il est modifiable par tous ceux qui ont le lien.";
+  "Le partage du document n'a pas pu être vérifié : assurez-vous que tous ceux qui ont le lien peuvent le commenter ou le modifier.";
 
 export function confirmation(nomColonne, avertissements = []) {
   return [`Article envoyé sur le Trello, dans la colonne ${nomColonne}.`, ...avertissements].join('\n');

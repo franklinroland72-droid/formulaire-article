@@ -42,18 +42,21 @@ export function idDocument(url) {
 }
 
 // --- Partage réel du document ----------------------------------------------
-// La page /edit, lue sans être connecté, contient la valeur interne "docs-smheo" :
-// true si un visiteur anonyme peut modifier le document (« Tous les utilisateurs
-// disposant du lien : Éditeur »), false s'il ne peut que lire ou commenter.
+// La page /edit, lue sans être connecté, montre ce qu'un visiteur anonyme peut faire :
+// - la valeur interne "docs-smheo" vaut true s'il peut modifier (Éditeur) ;
+// - la barre d'outils (id="docs-toolbar") n'est présente que s'il peut au moins
+//   commenter (Éditeur ou Commentateur) ; un Lecteur ne l'a pas.
 // Un document privé renvoie une erreur 401 ou une redirection vers la connexion.
-// Cette valeur n'est pas documentée par Google : si elle disparaît, on ne bloque pas.
+// Ces indices ne sont pas documentés par Google : s'ils disparaissent, on ne bloque pas.
 
 export const PARTAGE_EDITEUR = 'editeur';
-export const PARTAGE_NON_MODIFIABLE = 'non-modifiable';
+export const PARTAGE_COMMENTATEUR = 'commentateur';
+export const PARTAGE_LECTEUR = 'lecteur';
 export const PARTAGE_PRIVE = 'prive';
 export const PARTAGE_INCONNU = 'inconnu';
 
 const MARQUEUR_EDITION = /"docs-smheo":(true|false)/;
+const MARQUEUR_BARRE_OUTILS = /id="docs-toolbar"/;
 
 /**
  * @param {{status: number, type?: string}} reponse  réponse de fetch (redirect: 'manual')
@@ -62,7 +65,9 @@ const MARQUEUR_EDITION = /"docs-smheo":(true|false)/;
 export function lirePartage(reponse, html = '') {
   if (reponse.type === 'opaqueredirect' || [401, 403, 404].includes(reponse.status)) return PARTAGE_PRIVE;
   if (reponse.status !== 200) return PARTAGE_INCONNU;
-  const m = html.match(MARQUEUR_EDITION);
-  if (!m) return PARTAGE_INCONNU;
-  return m[1] === 'true' ? PARTAGE_EDITEUR : PARTAGE_NON_MODIFIABLE;
+  const edition = html.match(MARQUEUR_EDITION);
+  if (edition && edition[1] === 'true') return PARTAGE_EDITEUR;
+  if (MARQUEUR_BARRE_OUTILS.test(html)) return PARTAGE_COMMENTATEUR;
+  if (edition) return PARTAGE_LECTEUR;
+  return PARTAGE_INCONNU;
 }

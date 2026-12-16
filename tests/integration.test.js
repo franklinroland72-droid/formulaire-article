@@ -97,19 +97,22 @@ describe('Intégration avec le faux Trello', () => {
       return { faux, api, verifier: creerVerificateurPartage({ fetch: google.fetch }) };
     }
 
-    test('document modifiable par tous : carte créée', async () => {
-      const { faux, api, verifier } = monterAvecGoogle('editeur');
-      const r = await envoyerArticle(saisie(), api, MAINTENANT, verifier);
-      assert.equal(r.ok, true, r.message);
-      assert.ok(faux.journal.some((a) => a.chemin === 'docs.google.com/document/d/abc123/edit'));
-    });
+    for (const partage of ['editeur', 'commentateur']) {
+      test(`document « ${partage} » : carte créée`, async () => {
+        const { faux, api, verifier } = monterAvecGoogle(partage);
+        const r = await envoyerArticle(saisie(), api, MAINTENANT, verifier);
+        assert.equal(r.ok, true, r.message);
+        assert.ok(!r.message.includes("n'a pas pu être vérifié"));
+        assert.ok(faux.journal.some((a) => a.chemin === 'docs.google.com/document/d/abc123/edit'));
+      });
+    }
 
     for (const partage of ['lecteur', 'prive']) {
       test(`document « ${partage} » : refus et aucune carte`, async () => {
         const { faux, api, verifier } = monterAvecGoogle(partage);
         const avant = nbCartes(faux);
         const r = await envoyerArticle(saisie(), api, MAINTENANT, verifier);
-        assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_NON_MODIFIABLE].join('\n'));
+        assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_PARTAGE_INSUFFISANT].join('\n'));
         assert.equal(nbCartes(faux), avant);
       });
     }

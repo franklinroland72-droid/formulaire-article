@@ -41,7 +41,7 @@ export function construireDescription({ auteur, lien, description }) {
     `**Document :** [Ouvrir le document](${encoderUrl(lien)})`,
   ];
   if (description) {
-    lignes.push('', '### Résumé', echapperMarkdown(description));
+    lignes.push('', '### Description', echapperMarkdown(description));
   }
   return lignes.join('\n');
 }

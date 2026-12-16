@@ -14,7 +14,7 @@ Site statique, sans serveur ni étape de compilation : les fichiers sont servis 
 | `js/trelloApi.js` | Appels à l'API REST de Trello avec le token du membre |
 | `js/core/validation.js` | Règles de validation |
 | `js/core/googleDocs.js` | Contrôle de la forme du lien Google Docs, lecture de la réponse de Google sur le partage |
-| `js/googleDocsPartage.js` | Appel anonyme à Google pour vérifier que le document est modifiable par tous |
+| `js/googleDocsPartage.js` | Appel anonyme à Google pour vérifier que tous ceux qui ont le lien peuvent commenter ou modifier le document |
 | `js/core/description.js` | Modèle de description et échappement des saisies |
 | `js/core/dates.js` | Échéance à 18 h heure de Paris, date du jour à Paris |
 | `js/core/envoi.js` | Déroulé d'un envoi : lecture du tableau, validation, création |

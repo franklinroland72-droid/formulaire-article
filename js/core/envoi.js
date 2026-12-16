@@ -8,7 +8,7 @@ import { echeanceParis } from './dates.js';
 import {
   verifierLienGoogleDocs,
   LIEN_OK,
-  PARTAGE_NON_MODIFIABLE,
+  PARTAGE_LECTEUR,
   PARTAGE_PRIVE,
   PARTAGE_INCONNU,
 } from './googleDocs.js';
@@ -30,8 +30,8 @@ function lancerVerificationPartage(saisie, verifierPartage) {
 }
 
 function erreurPartage(partage) {
-  return partage === PARTAGE_NON_MODIFIABLE || partage === PARTAGE_PRIVE
-    ? [{ champ: 'lien', message: ERREURS.LIEN_NON_MODIFIABLE }]
+  return partage === PARTAGE_LECTEUR || partage === PARTAGE_PRIVE
+    ? [{ champ: 'lien', message: ERREURS.LIEN_PARTAGE_INSUFFISANT }]
     : [];
 }
 

@@ -2,7 +2,7 @@ import { strict as assert } from 'assert';
 import { describe, test } from './harness.js';
 import { envoyerArticle } from '../js/core/envoi.js';
 import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE } from '../js/core/messages.js';
-import { PARTAGE_EDITEUR, PARTAGE_NON_MODIFIABLE, PARTAGE_PRIVE, PARTAGE_INCONNU } from '../js/core/googleDocs.js';
+import { PARTAGE_EDITEUR, PARTAGE_COMMENTATEUR, PARTAGE_LECTEUR, PARTAGE_PRIVE, PARTAGE_INCONNU } from '../js/core/googleDocs.js';
 
 const MAINTENANT = new Date('2026-12-15T10:00:00Z');
 const LIEN = 'https://docs.google.com/document/d/abc123/edit';
@@ -52,8 +52,8 @@ describe('Envoi', () => {
     assert.equal(carte.pos, 'bottom');
     assert.equal(carte.due, '2026-12-20T17:00:00.000Z');
     assert.ok(carte.desc.startsWith('**Auteur :** Marie Dupont\n'));
-    assert.ok(carte.desc.includes('### Résumé\nUn résumé.'));
-    assert.ok(carte.desc.endsWith('### Résumé\nUn résumé.'));
+    assert.ok(carte.desc.includes('### Description\nUn résumé.'));
+    assert.ok(carte.desc.endsWith('### Description\nUn résumé.'));
   });
 
   test("pas d'échéance quand la date est vide", async () => {
@@ -128,21 +128,23 @@ describe('Envoi', () => {
       return f;
     };
 
-    test('modifiable par tous : carte créée, sans avertissement', async () => {
-      const api = fauxTableau();
-      const verifier = partage(PARTAGE_EDITEUR);
-      const r = await envoyerArticle(saisieValide(), api, MAINTENANT, verifier);
-      assert.equal(r.ok, true);
-      assert.equal(r.message, 'Article envoyé sur le Trello, dans la colonne En écriture.');
-      assert.deepEqual(verifier.appels, [LIEN]);
-    });
+    for (const valeur of [PARTAGE_EDITEUR, PARTAGE_COMMENTATEUR]) {
+      test(`partage « ${valeur} » : carte créée, sans avertissement`, async () => {
+        const api = fauxTableau();
+        const verifier = partage(valeur);
+        const r = await envoyerArticle(saisieValide(), api, MAINTENANT, verifier);
+        assert.equal(r.ok, true);
+        assert.equal(r.message, 'Article envoyé sur le Trello, dans la colonne En écriture.');
+        assert.deepEqual(verifier.appels, [LIEN]);
+      });
+    }
 
-    for (const valeur of [PARTAGE_NON_MODIFIABLE, PARTAGE_PRIVE]) {
+    for (const valeur of [PARTAGE_LECTEUR, PARTAGE_PRIVE]) {
       test(`partage « ${valeur} » : refus sur le champ lien, aucune carte`, async () => {
         const api = fauxTableau();
         const r = await envoyerArticle(saisieValide(), api, MAINTENANT, partage(valeur));
         assert.equal(r.ok, false);
-        assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_NON_MODIFIABLE].join('\n'));
+        assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_PARTAGE_INSUFFISANT].join('\n'));
         assert.deepEqual(r.champsEnErreur, ['lien']);
         assert.equal(api.creees.length, 0);
       });
@@ -183,14 +185,14 @@ describe('Envoi', () => {
       );
       assert.equal(
         r.message,
-        [REFUS_INTRO, ERREURS.AUTEUR_VIDE, ERREURS.LIEN_NON_MODIFIABLE, ERREURS.DATE_PASSEE].join('\n'),
+        [REFUS_INTRO, ERREURS.AUTEUR_VIDE, ERREURS.LIEN_PARTAGE_INSUFFISANT, ERREURS.DATE_PASSEE].join('\n'),
       );
       assert.deepEqual(r.champsEnErreur, ['auteur', 'lien', 'date']);
     });
 
     test('Trello en panne : le problème de partage est signalé aussi', async () => {
       const r = await envoyerArticle(saisieValide(), fauxTableau({ panneLecture: true }), MAINTENANT, partage(PARTAGE_PRIVE));
-      assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_NON_MODIFIABLE, ERREURS.TRELLO_INDISPONIBLE].join('\n'));
+      assert.equal(r.message, [REFUS_INTRO, ERREURS.LIEN_PARTAGE_INSUFFISANT, ERREURS.TRELLO_INDISPONIBLE].join('\n'));
     });
   });
 });

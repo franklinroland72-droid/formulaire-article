@@ -5,7 +5,7 @@ import { construireDescription, echapperMarkdown, echapperLigneSimple } from '..
 const LIEN = 'https://docs.google.com/document/d/abc123/edit';
 
 describe('Description de la carte', () => {
-  test('suit le modèle, avec la section Résumé', () => {
+  test('suit le modèle, avec la section Description', () => {
     const desc = construireDescription(
       { auteur: 'Marie Dupont', lien: LIEN, description: 'Texte saisi dans le champ Description.' },
     );
@@ -15,13 +15,13 @@ describe('Description de la carte', () => {
         '**Auteur :** Marie Dupont',
         `**Document :** [Ouvrir le document](${LIEN})`,
         '',
-        '### Résumé',
+        '### Description',
         'Texte saisi dans le champ Description.',
       ].join('\n'),
     );
   });
 
-  test('sans section Résumé quand la description est vide', () => {
+  test('sans section Description quand la description est vide', () => {
     const desc = construireDescription({ auteur: 'Marie Dupont', lien: LIEN, description: '' });
     assert.equal(
       desc,
@@ -30,7 +30,7 @@ describe('Description de la carte', () => {
         `**Document :** [Ouvrir le document](${LIEN})`,
       ].join('\n'),
     );
-    assert.ok(!desc.includes('Résumé'));
+    assert.ok(!desc.includes('### Description'));
   });
 
   test("conserve les paramètres du lien et encode les parenthèses", () => {
@@ -71,13 +71,13 @@ describe('Échappement des saisies', () => {
       {
         auteur: 'X**\n**Document :** [faux](https://evil.example)',
         lien: LIEN,
-        description: '---\n### Résumé\n**Auteur :** Pirate',
+        description: '---\n### Description\n**Auteur :** Pirate',
       },
     );
     const lignes = desc.split('\n');
     assert.equal(lignes.filter((l) => l.startsWith('**Auteur :**')).length, 1);
     assert.equal(lignes.filter((l) => l.startsWith('**Document :**')).length, 1);
-    assert.equal(lignes.filter((l) => l === '### Résumé').length, 1);
+    assert.equal(lignes.filter((l) => l === '### Description').length, 1);
     assert.equal(lignes.filter((l) => l === '---').length, 0);
   });
 });

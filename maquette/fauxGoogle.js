@@ -2,10 +2,11 @@
 // Google : le lien saisi est vérifié pour de bon. Dans les autres modes, une
 // réponse simulée imite celle de Google pour un visiteur anonyme.
 //
-// partage : 'reel' | 'editeur' | 'lecteur' | 'prive' | 'inconnu' (valeur introuvable) | 'panne'
+// partage : 'reel' | 'editeur' | 'commentateur' | 'lecteur' | 'prive' | 'inconnu' (indices introuvables) | 'panne'
 
-function page(marqueur) {
-  const html = `<!DOCTYPE html><html><head><script>var _docs_flag_initialData={${marqueur}};</script></head></html>`;
+function page(marqueur, barreOutils = false) {
+  const barre = barreOutils ? '<div id="docs-toolbar"></div>' : '';
+  const html = `<!DOCTYPE html><html><head><script>var _docs_flag_initialData={${marqueur}};</script></head><body>${barre}</body></html>`;
   return { status: 200, ok: true, type: 'cors', text: async () => html };
 }
 
@@ -29,7 +30,8 @@ export function creerFauxGoogle({ noter = () => {}, vraiFetch = null } = {}) {
       throw new TypeError('Failed to fetch');
     }
     const reponses = {
-      editeur: () => page('"docs-smheo":true'),
+      editeur: () => page('"docs-smheo":true', true),
+      commentateur: () => page('"docs-smheo":false', true),
       lecteur: () => page('"docs-smheo":false'),
       inconnu: () => page('"docs-autre":true'),
       prive: () => ({ status: 401, ok: false, type: 'cors', text: async () => '' }),
