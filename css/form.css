@@ -1,0 +1,124 @@
+/* Couleurs : la feuille de Trello (power-up.min.css) lit les variables --ds-*.
+   On les redéfinit en sombre quand le navigateur est en mode sombre. */
+:root {
+  color-scheme: light dark;
+  --erreur: var(--erreur);
+  --refus-fond: #ffeceb;
+  --refus-texte: #ae2e24;
+  --ok-fond: #dcfff1;
+  --ok-texte: #216e4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-surface: #1d2125;
+    --ds-text: #b6c2cf;
+    --ds-text-subtle: #9fadbc;
+    --ds-text-subtlest: #8c9bab;
+    --ds-text-inverse: #1d2125;
+    --ds-text-disabled: #bfdbf847;
+    --ds-icon-inverse: #1d2125;
+    --ds-border: #a6c5e229;
+    --ds-border-input: #738496;
+    --ds-border-focused: #85b8ff;
+    --ds-border-danger: #f87168;
+    --ds-background-input: #22272b;
+    --ds-background-input-hovered: #282e33;
+    --ds-background-input-pressed: #22272b;
+    --ds-background-neutral: #a1bdd914;
+    --ds-background-neutral-hovered: #a6c5e229;
+    --ds-background-neutral-pressed: #bfdbf847;
+    --ds-background-disabled: #bcd6f00a;
+    --ds-background-brand-bold: #579dff;
+    --ds-background-brand-bold-hovered: #85b8ff;
+    --ds-background-brand-bold-pressed: #cce0ff;
+    --ds-background-danger: #5d1f1a;
+    --erreur: #f87168;
+    --refus-fond: #5d1f1a;
+    --refus-texte: #ffd5d2;
+    --ok-fond: #164b35;
+    --ok-texte: #baf3db;
+  }
+}
+
+body {
+  background: var(--ds-surface, #fff);
+}
+
+main {
+  padding: 8px 16px 16px;
+}
+
+.champ {
+  margin-bottom: 12px;
+}
+
+.champ label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.champ input,
+.champ textarea,
+.champ select {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2px;
+}
+
+.champ small {
+  color: var(--ds-text-subtle, #5e6c84);
+}
+
+.obligatoire {
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.legende {
+  color: var(--ds-text-subtle, #5e6c84);
+  font-size: 12px;
+}
+
+.champ.en-erreur label {
+  color: var(--erreur);
+}
+
+.champ.en-erreur input,
+.champ.en-erreur textarea,
+.champ.en-erreur select {
+  border-color: var(--erreur);
+  box-shadow: inset 0 0 0 1px var(--erreur);
+}
+
+#message {
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+#message.refus {
+  background: var(--refus-fond);
+  color: var(--refus-texte);
+}
+
+#message.confirmation {
+  background: var(--ok-fond);
+  color: var(--ok-texte);
+}
+
+#message p {
+  margin: 0;
+}
+
+#message ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}

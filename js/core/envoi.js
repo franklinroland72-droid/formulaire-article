@@ -1,0 +1,101 @@
+// Déroulé d'un envoi : lecture du tableau et du partage du document, validation,
+// création de la carte. Les accès à Trello et à Google sont injectés, ce qui
+// permet de tester sans réseau.
+
+import { valider } from './validation.js';
+import { construireDescription } from './description.js';
+import { echeanceParis } from './dates.js';
+import {
+  verifierLienGoogleDocs,
+  LIEN_OK,
+  PARTAGE_NON_MODIFIABLE,
+  PARTAGE_PRIVE,
+  PARTAGE_INCONNU,
+} from './googleDocs.js';
+import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js';
+
+/**
+ * @typedef {object} ApiTableau
+ * @property {() => Promise<Array<{id: string, name: string}>>} listerColonnes   colonnes ouvertes
+ * @property {() => Promise<Array<{name: string, closed?: boolean}>>} listerCartesOuvertes
+ * @property {(carte: object) => Promise<object>} creerCarte  un seul appel à Trello
+ */
+
+// Vérifie le partage seulement si le lien a la bonne forme ; sans vérificateur, rien.
+function lancerVerificationPartage(saisie, verifierPartage) {
+  if (!verifierPartage) return Promise.resolve(null);
+  const { statut, url } = verifierLienGoogleDocs(typeof saisie.lien === 'string' ? saisie.lien.trim() : '');
+  if (statut !== LIEN_OK) return Promise.resolve(null);
+  return verifierPartage(url).catch(() => PARTAGE_INCONNU);
+}
+
+function erreurPartage(partage) {
+  return partage === PARTAGE_NON_MODIFIABLE || partage === PARTAGE_PRIVE
+    ? [{ champ: 'lien', message: ERREURS.LIEN_NON_MODIFIABLE }]
+    : [];
+}
+
+// Erreurs dans l'ordre des champs du formulaire.
+const ORDRE = ['nom', 'auteur', 'lien', 'description', 'date', 'colonne'];
+function ordonner(erreurs) {
+  const rang = (e) => (e.champ ? ORDRE.indexOf(e.champ) : ORDRE.length);
+  return erreurs.map((e, i) => ({ e, i })).sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i).map(({ e }) => e);
+}
+
+function refus(erreurs) {
+  return {
+    ok: false,
+    erreurs,
+    champsEnErreur: [...new Set(erreurs.map((e) => e.champ).filter(Boolean))],
+    message: [REFUS_INTRO, ...erreurs.map((e) => e.message)].join('\n'),
+  };
+}
+
+// Construit les paramètres de la carte à partir de valeurs validées.
+export function preparerCarte(resultat) {
+  const { valeurs, colonne, lien } = resultat;
+  return {
+    name: valeurs.nom,
+    desc: construireDescription({ auteur: valeurs.auteur, lien, description: valeurs.description }),
+    due: valeurs.date ? echeanceParis(valeurs.date) : null,
+    idList: colonne.id,
+    pos: 'bottom',
+  };
+}
+
+/**
+ * @param {object} saisie   valeurs brutes du formulaire
+ * @param {ApiTableau} api
+ * @param {Date} [maintenant]
+ * @param {(url: string) => Promise<string>} [verifierPartage]  renvoie une valeur PARTAGE_* ; absent : pas de contrôle
+ * @returns {Promise<{ok: boolean, message: string, erreurs?: Array, champsEnErreur?: string[], carte?: object}>}
+ */
+export async function envoyerArticle(saisie, api, maintenant = new Date(), verifierPartage = null) {
+  const partageEnCours = lancerVerificationPartage(saisie, verifierPartage);
+  let colonnes;
+  let cartesOuvertes;
+  try {
+    [colonnes, cartesOuvertes] = await Promise.all([api.listerColonnes(), api.listerCartesOuvertes()]);
+  } catch (e) {
+    // On signale quand même les erreurs de saisie détectables sans Trello.
+    const { erreurs } = valider(saisie, { cartesOuvertes: [], colonnes: null, maintenant });
+    const partage = await partageEnCours;
+    return refus([...ordonner([...erreurs, ...erreurPartage(partage)]), { champ: null, message: ERREURS.TRELLO_INDISPONIBLE }]);
+  }
+
+  const resultat = valider(saisie, { cartesOuvertes, colonnes, maintenant });
+  const partage = await partageEnCours;
+  const erreurs = [...resultat.erreurs, ...erreurPartage(partage)];
+  if (erreurs.length > 0) return refus(ordonner(erreurs));
+
+  const parametres = preparerCarte(resultat);
+  let carte;
+  try {
+    carte = await api.creerCarte(parametres);
+  } catch (e) {
+    return refus([{ champ: null, message: ERREURS.TRELLO_INDISPONIBLE }]);
+  }
+
+  const avertissements = partage === PARTAGE_INCONNU ? [AVERTISSEMENT_PARTAGE_NON_VERIFIE] : [];
+  return { ok: true, message: confirmation(resultat.colonne.name, avertissements), carte };
+}

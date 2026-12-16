@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajouter un article</title>
+  <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css">
+  <link rel="stylesheet" href="./css/form.css">
+  <script src="https://p.trellocdn.com/power-up.min.js"></script>
+</head>
+<body>
+  <main>
+    <section id="autorisation" hidden>
+      <p>Pour ajouter un article, autorisez une fois le formulaire à créer des cartes avec votre compte Trello.</p>
+      <button type="button" id="bouton-autoriser" class="mod-primary">Autoriser</button>
+    </section>
+
+    <form id="formulaire" novalidate hidden>
+      <p class="legende"><span class="obligatoire" aria-hidden="true">*</span> champ obligatoire</p>
+
+      <div class="champ" data-champ="nom">
+        <label for="nom">Nom de l'article <span class="obligatoire" aria-hidden="true">*</span></label>
+        <input id="nom" name="nom" type="text" required autocomplete="off">
+      </div>
+
+      <div class="champ" data-champ="auteur">
+        <label for="auteur">Auteur <span class="obligatoire" aria-hidden="true">*</span></label>
+        <input id="auteur" name="auteur" type="text" required>
+      </div>
+
+      <div class="champ" data-champ="lien">
+        <label for="lien">Lien du document <span class="obligatoire" aria-hidden="true">*</span></label>
+        <input id="lien" name="lien" type="url" required
+               placeholder="https://docs.google.com/document/d/…/edit">
+        <small>Copiez le lien depuis le document Google Docs ouvert en mode édition. Le document doit être modifiable par tous ceux qui ont le lien.</small>
+      </div>
+
+      <div class="champ" data-champ="description">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5"></textarea>
+        <small><span id="compteur">0</span> / 2 000 caractères</small>
+      </div>
+
+      <div class="champ" data-champ="date">
+        <label for="date">Date limite de relecture</label>
+        <input id="date" name="date" type="date">
+      </div>
+
+      <div class="champ" data-champ="colonne">
+        <label for="colonne">Colonne</label>
+        <select id="colonne" name="colonne"></select>
+      </div>
+
+      <div id="message" role="alert" aria-live="assertive" hidden></div>
+
+      <button type="submit" id="bouton-valider" class="mod-primary">Valider</button>
+    </form>
+
+    <p id="chargement">Chargement…</p>
+  </main>
+  <script type="module" src="./js/form.js"></script>
+</body>
+</html>

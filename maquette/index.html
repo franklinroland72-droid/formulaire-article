@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette — formulaire d'ajout d'article</title>
+  <link rel="stylesheet" href="./maquette.css">
+</head>
+<body>
+  <header>
+    <h1>Maquette du formulaire d'ajout d'article</h1>
+    <p>Le formulaire à droite est le vrai code du Power-Up. Trello est simulé. Seule la vérification du partage du Google Doc part vraiment chez Google, sauf si vous choisissez un cas simulé.</p>
+  </header>
+
+  <div class="disposition">
+    <section class="tableau-zone">
+      <div class="commandes">
+        <fieldset>
+          <legend>Comportement de Trello</legend>
+          <label><input type="radio" name="mode" value="normal" checked> Normal</label>
+          <label><input type="radio" name="mode" value="lent"> Lent (3 s par appel)</label>
+          <label><input type="radio" name="mode" value="panne"> Ne répond pas</label>
+          <label><input type="radio" name="mode" value="panne-creation"> Ne répond pas à la création seulement</label>
+          <label><input type="radio" name="mode" value="401"> Autorisation expirée</label>
+        </fieldset>
+        <fieldset>
+          <legend>Partage du Google Doc</legend>
+          <label><input type="radio" name="partage" value="reel" checked> Vrai Google : vérifie le lien saisi</label>
+          <label><input type="radio" name="partage" value="editeur"> Simulé : Éditeur pour tous ceux qui ont le lien</label>
+          <label><input type="radio" name="partage" value="lecteur"> Simulé : Lecteur ou Commentateur</label>
+          <label><input type="radio" name="partage" value="prive"> Simulé : privé</label>
+          <label><input type="radio" name="partage" value="inconnu"> Simulé : Google a changé sa page (valeur introuvable)</label>
+          <label><input type="radio" name="partage" value="panne"> Simulé : Google ne répond pas</label>
+        </fieldset>
+        <fieldset>
+          <legend>Membre</legend>
+          <label><input type="checkbox" id="autorise" checked> A déjà cliqué sur « Autoriser »</label>
+        </fieldset>
+        <fieldset>
+          <legend>Tableau</legend>
+          <form id="ajout-colonne">
+            <input id="nom-colonne" placeholder="Nouvelle colonne" required>
+            <button type="submit">Ajouter la colonne</button>
+          </form>
+          <div class="boutons">
+            <button type="button" id="recharger">Rouvrir le formulaire</button>
+            <button type="button" id="reinitialiser">Remettre le tableau à zéro</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <h2>Tableau simulé</h2>
+      <div id="tableau" class="tableau"></div>
+
+      <h2>Cartes archivées</h2>
+      <ul id="archives" class="archives"></ul>
+
+      <h2>Appels à Trello et Google</h2>
+      <ol id="journal" class="journal"></ol>
+    </section>
+
+    <section class="fenetre">
+      <div class="fenetre-titre">Ajouter un article</div>
+      <iframe id="formulaire" title="Formulaire d'ajout d'article"></iframe>
+    </section>
+  </div>
+
+  <script type="module" src="./maquette.js"></script>
+</body>
+</html>
