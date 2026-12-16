@@ -5,7 +5,7 @@ import { construireDescription, echapperMarkdown, echapperLigneSimple } from '..
 const LIEN = 'https://docs.google.com/document/d/abc123/edit';
 
 describe('Description de la carte', () => {
-  test('suit le modèle, avec la section Description', () => {
+  test('suit le modèle, avec le texte de la description après une ligne vide', () => {
     const desc = construireDescription(
       { auteur: 'Marie Dupont', lien: LIEN, description: 'Texte saisi dans le champ Description.' },
     );
@@ -15,13 +15,12 @@ describe('Description de la carte', () => {
         '**Auteur :** Marie Dupont',
         `**Document :** [Ouvrir le document](${LIEN})`,
         '',
-        '### Description',
         'Texte saisi dans le champ Description.',
       ].join('\n'),
     );
   });
 
-  test('sans section Description quand la description est vide', () => {
+  test('sans ligne vide ni texte quand la description est vide', () => {
     const desc = construireDescription({ auteur: 'Marie Dupont', lien: LIEN, description: '' });
     assert.equal(
       desc,
@@ -30,7 +29,6 @@ describe('Description de la carte', () => {
         `**Document :** [Ouvrir le document](${LIEN})`,
       ].join('\n'),
     );
-    assert.ok(!desc.includes('### Description'));
   });
 
   test("conserve les paramètres du lien et encode les parenthèses", () => {
@@ -77,7 +75,7 @@ describe('Échappement des saisies', () => {
     const lignes = desc.split('\n');
     assert.equal(lignes.filter((l) => l.startsWith('**Auteur :**')).length, 1);
     assert.equal(lignes.filter((l) => l.startsWith('**Document :**')).length, 1);
-    assert.equal(lignes.filter((l) => l === '### Description').length, 1);
+    assert.equal(lignes.filter((l) => l.startsWith('#')).length, 0);
     assert.equal(lignes.filter((l) => l === '---').length, 0);
   });
 });

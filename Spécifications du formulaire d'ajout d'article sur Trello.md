@@ -16,7 +16,7 @@ Le formulaire compte trois champs obligatoires et trois champs optionnels.
 | Nom de l'article | Oui | Texte sur une ligne, 150 caractères max | Titre de la carte |
 | Auteur | Oui | Texte sur une ligne, 100 caractères max | Description, ligne Auteur |
 | Lien du document | Oui | Adresse web | Description, ligne Document |
-| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, section Description |
+| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, après les lignes Auteur et Document |
 | Date limite de relecture | Non | Sélecteur de date | Échéance de la carte |
 | Colonne | Non | Liste déroulante des colonnes du tableau, « En écriture » présélectionnée | Colonne où la carte est placée |
 
@@ -78,13 +78,12 @@ La carte est créée en un seul appel à Trello, avec son titre, sa description,
 
 ### Modèle de description
 
-La description est écrite par le code, jamais par le contributeur. La section Description n'apparaît que si le champ Description est rempli.
+La description est écrite par le code, jamais par le contributeur. Si le champ Description est rempli, son texte suit les lignes Auteur et Document, après une ligne vide, sans titre.
 
 ```markdown
 **Auteur :** Marie Dupont
 **Document :** [Ouvrir le document](https://docs.google.com/document/d/…/edit)
 
-### Description
 Texte saisi dans le champ Description.
 ```
 

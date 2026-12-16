@@ -52,8 +52,8 @@ describe('Envoi', () => {
     assert.equal(carte.pos, 'bottom');
     assert.equal(carte.due, '2026-12-20T17:00:00.000Z');
     assert.ok(carte.desc.startsWith('**Auteur :** Marie Dupont\n'));
-    assert.ok(carte.desc.includes('### Description\nUn résumé.'));
-    assert.ok(carte.desc.endsWith('### Description\nUn résumé.'));
+    assert.ok(carte.desc.includes(')\n\nUn résumé.'));
+    assert.ok(carte.desc.endsWith('\n\nUn résumé.'));
   });
 
   test("pas d'échéance quand la date est vide", async () => {
