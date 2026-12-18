@@ -8,14 +8,29 @@ const MAINTENANT = new Date('2026-12-15T10:00:00Z');
 const LIEN = 'https://docs.google.com/document/d/abc123/edit';
 
 function saisieValide(surcharge = {}) {
-  return { nom: 'Mon article', auteur: 'Marie Dupont', lien: LIEN, description: '', date: '', colonne: '', ...surcharge };
+  return { nom: 'Mon article', auteur: 'Marie Dupont', lien: LIEN, journal: 'non', description: '', date: '', colonne: '', ...surcharge };
 }
 
 // Faux tableau Trello : enregistre les cartes créées.
-function fauxTableau({ colonnes, cartes = [], panneLecture = false, panneCreation = false } = {}) {
+function fauxTableau({ colonnes, cartes = [], etiquettes = [], panneLecture = false, panneCreation = false } = {}) {
   const creees = [];
+  const etiquettesCreees = [];
+  const appels = [];
   return {
     creees,
+    etiquettesCreees,
+    appels,
+    listerEtiquettes: async () => {
+      appels.push('listerEtiquettes');
+      if (panneLecture) throw new Error('réseau');
+      return [...etiquettes, ...etiquettesCreees];
+    },
+    creerEtiquette: async (etiquette) => {
+      if (panneCreation) throw new Error('500');
+      const e = { id: `e${etiquettesCreees.length + 1}`, ...etiquette };
+      etiquettesCreees.push(e);
+      return e;
+    },
     listerColonnes: async () => {
       if (panneLecture) throw new Error('réseau');
       return colonnes || [
@@ -115,6 +130,57 @@ describe('Envoi', () => {
     assert.equal(r.ok, false);
     assert.equal(r.message, [REFUS_INTRO, ERREURS.NOM_DEJA_UTILISE].join('\n'));
     assert.equal(api.creees.length, 1);
+  });
+
+  describe('Article pour le journal', () => {
+    test("Non : aucune étiquette, et les étiquettes ne sont pas lues", async () => {
+      const api = fauxTableau();
+      const r = await envoyerArticle(saisieValide({ journal: 'non' }), api, MAINTENANT);
+      assert.equal(r.message, 'Article envoyé sur le Trello, dans la colonne En écriture.');
+      assert.ok(!('idLabels' in api.creees[0]));
+      assert.deepEqual(api.appels, []);
+    });
+
+    test("Oui : la carte reçoit l'étiquette Journal existante, dans le même appel", async () => {
+      const api = fauxTableau({ etiquettes: [{ id: 'e-autre', name: 'Urgent' }, { id: 'e-journal', name: ' journal ' }] });
+      const r = await envoyerArticle(saisieValide({ journal: 'oui' }), api, MAINTENANT);
+      assert.equal(r.message, "Article envoyé sur le Trello, dans la colonne En écriture, avec l'étiquette Journal.");
+      assert.equal(api.creees.length, 1);
+      assert.deepEqual(api.creees[0].idLabels, ['e-journal']);
+      assert.equal(api.etiquettesCreees.length, 0);
+    });
+
+    test("Oui sans étiquette Journal sur le tableau : elle est créée une seule fois", async () => {
+      const api = fauxTableau();
+      api.listerCartesOuvertes = async () => api.creees;
+      await envoyerArticle(saisieValide({ journal: 'oui' }), api, MAINTENANT);
+      await envoyerArticle(saisieValide({ nom: 'Deuxième', journal: 'oui' }), api, MAINTENANT);
+      assert.deepEqual(api.etiquettesCreees, [{ id: 'e1', name: 'Journal', color: 'red' }]);
+      assert.deepEqual(api.creees.map((c) => c.idLabels), [['e1'], ['e1']]);
+    });
+
+    test('laissé vide : refus sur le champ, aucune carte', async () => {
+      const api = fauxTableau();
+      const r = await envoyerArticle(saisieValide({ journal: '' }), api, MAINTENANT);
+      assert.equal(r.message, [REFUS_INTRO, ERREURS.JOURNAL_VIDE].join('\n'));
+      assert.deepEqual(r.champsEnErreur, ['journal']);
+      assert.equal(api.creees.length, 0);
+    });
+
+    test("Oui, mais une autre erreur : ni carte ni étiquette créée", async () => {
+      const api = fauxTableau();
+      const r = await envoyerArticle(saisieValide({ journal: 'oui', auteur: '' }), api, MAINTENANT);
+      assert.equal(r.ok, false);
+      assert.equal(api.creees.length, 0);
+      assert.equal(api.etiquettesCreees.length, 0);
+    });
+
+    test("Trello ne répond pas à la création de l'étiquette : aucune carte", async () => {
+      const api = fauxTableau({ panneCreation: true });
+      const r = await envoyerArticle(saisieValide({ journal: 'oui' }), api, MAINTENANT);
+      assert.equal(r.message, [REFUS_INTRO, ERREURS.TRELLO_INDISPONIBLE].join('\n'));
+      assert.equal(api.creees.length, 0);
+    });
   });
 
   describe('Partage du document', () => {

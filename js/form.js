@@ -17,7 +17,12 @@ const formulaire = el('formulaire');
 const zoneMessage = el('message');
 const boutonValider = el('bouton-valider');
 const selectColonne = el('colonne');
-const CHAMPS = ['nom', 'auteur', 'lien', 'description', 'date', 'colonne'];
+const CHAMPS = ['nom', 'auteur', 'lien', 'journal', 'description', 'date', 'colonne'];
+
+// « journal » est un groupe de deux boutons radio : l'erreur se marque sur le groupe,
+// le curseur va sur « Oui ».
+const zoneDuChamp = (champ) => (champ === 'journal' ? el('champ-journal') : el(champ));
+const focusDuChamp = (champ) => (champ === 'journal' ? el('journal-oui') : el(champ));
 
 let apiTableau = null;
 let envoiEnCours = false;
@@ -52,7 +57,7 @@ function marquerErreurs(champsEnErreur = []) {
   for (const champ of CHAMPS) {
     const enErreur = champsEnErreur.includes(champ);
     document.querySelector(`.champ[data-champ="${champ}"]`).classList.toggle('en-erreur', enErreur);
-    el(champ).setAttribute('aria-invalid', String(enErreur));
+    zoneDuChamp(champ).setAttribute('aria-invalid', String(enErreur));
   }
 }
 
@@ -87,7 +92,14 @@ function reinitialiser() {
 
 function lireSaisie() {
   const saisie = {};
-  for (const champ of CHAMPS) saisie[champ] = el(champ).value;
+  for (const champ of CHAMPS) {
+    if (champ === 'journal') {
+      const coche = formulaire.querySelector('input[name="journal"]:checked');
+      saisie.journal = coche ? coche.value : '';
+    } else {
+      saisie[champ] = el(champ).value;
+    }
+  }
   return saisie;
 }
 
@@ -106,7 +118,7 @@ async function surEnvoi(evenement) {
       marquerErreurs(resultat.champsEnErreur);
       afficherMessage('refus', resultat.message);
       const premier = resultat.champsEnErreur[0];
-      if (premier) el(premier).focus();
+      if (premier) focusDuChamp(premier).focus();
     }
   } catch (e) {
     console.error(e);

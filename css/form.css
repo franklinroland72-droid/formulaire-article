@@ -67,6 +67,47 @@ main {
   margin-bottom: 2px;
 }
 
+fieldset.champ {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  min-width: 0;
+}
+
+fieldset.champ legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.choix label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: normal;
+  margin-right: 20px;
+}
+
+.choix input[type="radio"] {
+  width: auto;
+  margin: 0;
+}
+
+.choix small {
+  display: block;
+  margin-top: 2px;
+}
+
+.champ.en-erreur legend {
+  color: var(--erreur);
+}
+
+.champ.en-erreur input[type="radio"] {
+  outline: 2px solid var(--erreur);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
 .champ small {
   color: var(--ds-text-subtle, #5e6c84);
 }

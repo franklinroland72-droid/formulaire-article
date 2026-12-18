@@ -12,14 +12,19 @@ import {
   PARTAGE_PRIVE,
   PARTAGE_INCONNU,
 } from './googleDocs.js';
+import { ETIQUETTE_JOURNAL, trouverEtiquetteJournal } from './journal.js';
 import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js';
 
 /**
  * @typedef {object} ApiTableau
  * @property {() => Promise<Array<{id: string, name: string}>>} listerColonnes   colonnes ouvertes
  * @property {() => Promise<Array<{name: string, closed?: boolean}>>} listerCartesOuvertes
+ * @property {() => Promise<Array<{id: string, name: string}>>} listerEtiquettes
+ * @property {(etiquette: {name: string, color: string}) => Promise<{id: string}>} creerEtiquette
  * @property {(carte: object) => Promise<object>} creerCarte  un seul appel à Trello
  */
+
+const pourLeJournal = (saisie) => typeof saisie.journal === 'string' && saisie.journal.trim() === 'oui';
 
 // Vérifie le partage seulement si le lien a la bonne forme ; sans vérificateur, rien.
 function lancerVerificationPartage(saisie, verifierPartage) {
@@ -36,7 +41,7 @@ function erreurPartage(partage) {
 }
 
 // Erreurs dans l'ordre des champs du formulaire.
-const ORDRE = ['nom', 'auteur', 'lien', 'description', 'date', 'colonne'];
+const ORDRE = ['nom', 'auteur', 'lien', 'journal', 'description', 'date', 'colonne'];
 function ordonner(erreurs) {
   const rang = (e) => (e.champ ? ORDRE.indexOf(e.champ) : ORDRE.length);
   return erreurs.map((e, i) => ({ e, i })).sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i).map(({ e }) => e);
@@ -52,15 +57,18 @@ function refus(erreurs) {
 }
 
 // Construit les paramètres de la carte à partir de valeurs validées.
-export function preparerCarte(resultat) {
+// idEtiquetteJournal : étiquette à poser quand l'article est pour le journal.
+export function preparerCarte(resultat, idEtiquetteJournal = null) {
   const { valeurs, colonne, lien } = resultat;
-  return {
+  const carte = {
     name: valeurs.nom,
     desc: construireDescription({ auteur: valeurs.auteur, lien, description: valeurs.description }),
     due: valeurs.date ? echeanceParis(valeurs.date) : null,
     idList: colonne.id,
     pos: 'bottom',
   };
+  if (valeurs.journal === 'oui' && idEtiquetteJournal) carte.idLabels = [idEtiquetteJournal];
+  return carte;
 }
 
 /**
@@ -74,8 +82,14 @@ export async function envoyerArticle(saisie, api, maintenant = new Date(), verif
   const partageEnCours = lancerVerificationPartage(saisie, verifierPartage);
   let colonnes;
   let cartesOuvertes;
+  let etiquettes;
   try {
-    [colonnes, cartesOuvertes] = await Promise.all([api.listerColonnes(), api.listerCartesOuvertes()]);
+    // Les étiquettes ne sont lues que si l'article est pour le journal.
+    [colonnes, cartesOuvertes, etiquettes] = await Promise.all([
+      api.listerColonnes(),
+      api.listerCartesOuvertes(),
+      pourLeJournal(saisie) ? api.listerEtiquettes() : [],
+    ]);
   } catch (e) {
     // On signale quand même les erreurs de saisie détectables sans Trello.
     const { erreurs } = valider(saisie, { cartesOuvertes: [], colonnes: null, maintenant });
@@ -88,14 +102,20 @@ export async function envoyerArticle(saisie, api, maintenant = new Date(), verif
   const erreurs = [...resultat.erreurs, ...erreurPartage(partage)];
   if (erreurs.length > 0) return refus(ordonner(erreurs));
 
-  const parametres = preparerCarte(resultat);
   let carte;
   try {
-    carte = await api.creerCarte(parametres);
+    let idEtiquette = null;
+    if (resultat.valeurs.journal === 'oui') {
+      // Étiquette absente du tableau : on la crée. Si la création de la carte
+      // échoue ensuite, il reste seulement une étiquette vide, réutilisée au prochain envoi.
+      const etiquette = trouverEtiquetteJournal(etiquettes) || (await api.creerEtiquette({ ...ETIQUETTE_JOURNAL }));
+      idEtiquette = etiquette.id;
+    }
+    carte = await api.creerCarte(preparerCarte(resultat, idEtiquette));
   } catch (e) {
     return refus([{ champ: null, message: ERREURS.TRELLO_INDISPONIBLE }]);
   }
 
   const avertissements = partage === PARTAGE_INCONNU ? [AVERTISSEMENT_PARTAGE_NON_VERIFIE] : [];
-  return { ok: true, message: confirmation(resultat.colonne.name, avertissements), carte };
+  return { ok: true, message: confirmation(resultat.colonne.name, avertissements, resultat.valeurs.journal === 'oui'), carte };
 }

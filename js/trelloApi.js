@@ -46,6 +46,9 @@ export function creerApiTableau({ cle, token, idTableau, fetch: f = globalThis.f
     // Cartes non archivées des colonnes non archivées.
     listerCartesOuvertes: () =>
       appeler('GET', `/boards/${id}/cards`, { query: { filter: 'visible', fields: 'name,closed' } }),
+    listerEtiquettes: () =>
+      appeler('GET', `/boards/${id}/labels`, { query: { fields: 'name,color', limit: '1000' } }),
+    creerEtiquette: ({ name, color }) => appeler('POST', '/labels', { corps: { name, color, idBoard: idTableau } }),
     creerCarte: (carte) => {
       const corps = { ...carte };
       if (corps.due == null) delete corps.due;

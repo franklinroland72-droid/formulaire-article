@@ -5,17 +5,18 @@
 
 Le formulaire permet à un contributeur d'ajouter un article au tableau Trello de suivi sans pouvoir créer de carte incomplète ou mal formée. Un envoi valide crée exactement une carte. Un envoi invalide n'en crée aucune et explique pourquoi.
 
-Le formulaire est un Power-Up personnalisé, réservé aux membres du tableau. Ses fichiers sont hébergés gratuitement sur GitHub Pages : aucun serveur n'est nécessaire. Il fonctionne avec le plan gratuit de Trello, dans un navigateur. Il sert uniquement à créer des cartes et ne modifie pas les cartes existantes.
+Le formulaire est un Power-Up personnalisé, réservé aux membres du tableau. Ses fichiers sont hébergés gratuitement sur GitHub Pages : aucun serveur n'est nécessaire. Il fonctionne avec le plan gratuit de Trello, dans un navigateur. Il sert uniquement à créer des cartes et ne modifie pas les cartes existantes. Un second bouton, « Articles du journal », liste les cartes destinées au journal.
 
 ## Champs du formulaire
 
-Le formulaire compte trois champs obligatoires et trois champs optionnels.
+Le formulaire compte quatre champs obligatoires et trois champs optionnels.
 
 | Champ | Obligatoire | Saisie | Destination dans la carte |
 | --- | --- | --- | --- |
 | Nom de l'article | Oui | Texte sur une ligne, 150 caractères max | Titre de la carte |
 | Auteur | Oui | Texte sur une ligne, 100 caractères max | Description, ligne Auteur |
 | Lien du document | Oui | Adresse web | Description, ligne Document |
+| Article pour le journal ? | Oui | Deux choix, Oui ou Non, aucun coché par défaut | Étiquette « Journal » si Oui |
 | Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, après les lignes Auteur et Document |
 | Date limite de relecture | Non | Sélecteur de date | Échéance de la carte |
 | Colonne | Non | Liste déroulante des colonnes du tableau, « En écriture » présélectionnée | Colonne où la carte est placée |
@@ -31,6 +32,7 @@ Tous les champs sont contrôlés à la validation, et toutes les erreurs sont si
 | Nom de l'article | Non vide, 150 caractères max, aucune carte ouverte du même nom sur le tableau | Champ vide ou rempli d'espaces, nom déjà utilisé |
 | Auteur | Non vide, 100 caractères max | Champ vide ou rempli d'espaces |
 | Lien du document | Non vide, lien d'édition Google Docs, document que tous ceux qui ont le lien peuvent commenter ou modifier | Champ vide, lien qui n'est pas un Google Docs, lien de lecture seule, document privé ou en lecture seule |
+| Article pour le journal ? | Oui ou Non coché | Aucun des deux cochés |
 | Description | 2 000 caractères max | Texte trop long |
 | Date limite de relecture | Date valide, aujourd'hui ou plus tard | Date passée |
 | Colonne | Colonne existante du tableau | Colonne supprimée entre l'ouverture du formulaire et l'envoi |
@@ -66,7 +68,7 @@ Ils ont été vérifiés en décembre 2026 en changeant le partage d'un même do
 
 ## Carte créée
 
-La carte est créée en un seul appel à Trello, avec son titre, sa description, son échéance et sa colonne. Soit la carte existe complète, soit elle n'existe pas : aucune carte à moitié remplie n'est possible.
+La carte est créée en un seul appel à Trello, avec son titre, sa description, son échéance, sa colonne et, le cas échéant, son étiquette. Soit la carte existe complète, soit elle n'existe pas : aucune carte à moitié remplie n'est possible.
 
 | Élément de la carte | Contenu |
 | --- | --- |
@@ -74,7 +76,14 @@ La carte est créée en un seul appel à Trello, avec son titre, sa description,
 | Colonne | Colonne choisie, sinon « En écriture » |
 | Position | En bas de la colonne |
 | Échéance | Date limite de relecture à 18 h, heure de Paris ; aucune échéance si le champ est vide |
+| Étiquette | « Journal » si l'article est pour le journal ; aucune étiquette sinon |
 | Description | Générée selon le modèle ci-dessous |
+
+### Étiquette « Journal »
+
+L'étiquette est cherchée sur le tableau par son nom, « Journal », sans tenir compte des majuscules ni des espaces en début et en fin. Si le tableau n'en a pas, le formulaire la crée (en rouge) juste avant la carte, puis la réutilise aux envois suivants. Les étiquettes ne sont lues que si la réponse est Oui.
+
+Si Trello ne répond pas après la création de l'étiquette, la carte n'est pas créée : il reste seulement une étiquette sans carte, réutilisée au prochain envoi.
 
 ### Modèle de description
 
@@ -104,6 +113,7 @@ Le message commence toujours par « L'article n'a pas été ajouté. », suivi d
 | Lien qui n'est pas un Google Docs | Le lien du document doit être un lien Google Docs. |
 | Lien de lecture seule | Le lien du document est un lien de lecture : copiez le lien depuis le document ouvert en mode édition. |
 | Document privé ou en lecture seule | Le document n'est pas ouvert aux commentaires : dans Google Docs, Partager → Accès général → « Tous les utilisateurs disposant du lien » → Commentateur ou Éditeur. |
+| Journal non coché | Indiquez si l'article est pour le journal : Oui ou Non. |
 | Description trop longue | La description dépasse 2 000 caractères. |
 | Date passée | La date limite de relecture est déjà passée. |
 | Colonne introuvable | La colonne choisie n'existe plus : rechargez la page. |
@@ -111,13 +121,19 @@ Le message commence toujours par « L'article n'a pas été ajouté. », suivi d
 
 ### Confirmation
 
-Le message affiché est « Article envoyé sur le Trello, dans la colonne X. », où X est le nom de la colonne. Le formulaire est ensuite vidé, prêt pour un nouvel article.
+Le message affiché est « Article envoyé sur le Trello, dans la colonne X. », où X est le nom de la colonne. Si l'article est pour le journal, il devient « Article envoyé sur le Trello, dans la colonne X, avec l'étiquette Journal. » Le formulaire est ensuite vidé, prêt pour un nouvel article.
 
 Si le partage du document n'a pas pu être vérifié, le message ajoute : « Le partage du document n'a pas pu être vérifié : assurez-vous que tous ceux qui ont le lien peuvent le commenter ou le modifier. »
 
+## Bouton « Articles du journal »
+
+Le bouton « Articles du journal », visible de tous les membres du tableau, ouvre une liste des cartes ouvertes qui portent l'étiquette « Journal », par ordre alphabétique, chacune suivie du nom de sa colonne. Un champ permet de chercher dans la liste, et un clic sur un article ouvre sa carte. Les cartes archivées et celles des colonnes archivées n'apparaissent pas.
+
+La liste est lue par la bibliothèque Power-Up de Trello : elle ne demande pas d'autorisation. Le filtre de Trello, par étiquette, donne le même résultat directement sur le tableau.
+
 ## Sécurité et contraintes techniques
 
-- Plan gratuit : aucun champ personnalisé n'est utilisé, car ils sont réservés aux plans payants. Toutes les informations tiennent dans le titre, la description, l'échéance et la colonne.
+- Plan gratuit : aucun champ personnalisé n'est utilisé, car ils sont réservés aux plans payants. Toutes les informations tiennent dans le titre, la description, l'échéance, la colonne et les étiquettes, disponibles sur le plan gratuit.
 - Accès : seuls les membres du tableau voient le bouton du formulaire. Chaque membre autorise le Power-Up avec son propre compte Trello, et aucun token partagé n'est stocké.
 - Validation dans le navigateur : les règles s'exécutent chez le membre, sans serveur. Elles guident la saisie sans la verrouiller, car un membre peut toujours créer une carte à la main dans Trello. Cette limite est acceptée.
 - Saisies affichées telles quelles : le texte saisi est inséré dans la description sans être interprété comme du code, pour qu'un contributeur ne puisse pas casser la mise en forme de la carte.

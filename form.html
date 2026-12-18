@@ -35,6 +35,13 @@
         <small>Copiez le lien depuis le document Google Docs ouvert en mode édition. Tous ceux qui ont le lien doivent pouvoir le commenter ou le modifier.</small>
       </div>
 
+      <fieldset class="champ choix" data-champ="journal" id="champ-journal" role="radiogroup" aria-required="true">
+        <legend>Article pour le journal ? <span class="obligatoire" aria-hidden="true">*</span></legend>
+        <label><input type="radio" id="journal-oui" name="journal" value="oui"> Oui</label>
+        <label><input type="radio" id="journal-non" name="journal" value="non"> Non</label>
+        <small>Oui : la carte reçoit l'étiquette « Journal ».</small>
+      </fieldset>
+
       <div class="champ" data-champ="description">
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="5"></textarea>

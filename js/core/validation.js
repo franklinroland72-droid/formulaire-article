@@ -23,6 +23,7 @@ export function nettoyer(saisie) {
     auteur: texte(saisie.auteur),
     lien: texte(saisie.lien),
     description: texte(saisie.description),
+    journal: texte(saisie.journal),
     date: texte(saisie.date),
     colonne: texte(saisie.colonne),
   };
@@ -76,6 +77,11 @@ export function valider(saisie, contexte) {
     if (resultat.statut === LIEN_LECTURE_SEULE) ajouter('lien', ERREURS.LIEN_LECTURE_SEULE);
     else if (resultat.statut === LIEN_PAS_GOOGLE_DOCS) ajouter('lien', ERREURS.LIEN_PAS_GOOGLE_DOCS);
     else lien = resultat.url;
+  }
+
+  // Article pour le journal : Oui ou Non, obligatoire
+  if (valeurs.journal !== 'oui' && valeurs.journal !== 'non') {
+    ajouter('journal', ERREURS.JOURNAL_VIDE);
   }
 
   // Description

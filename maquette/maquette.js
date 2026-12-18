@@ -2,6 +2,7 @@
 // la bibliothèque Power-Up de Trello et l'accès réseau par des simulations.
 import { creerFauxTrello, creerFauxPowerUp } from './fauxTrello.js';
 import { creerFauxGoogle } from './fauxGoogle.js';
+import { cartesDuJournal, trouverEtiquetteJournal } from '../js/core/journal.js';
 
 const faux = creerFauxTrello();
 const fauxGoogle = creerFauxGoogle({ noter: faux.noter, vraiFetch: window.fetch.bind(window) });
@@ -65,7 +66,15 @@ function carteDom(carte) {
     carte.due ? creer('span', { className: 'echeance', textContent: `⏰ ${formaterEcheance(carte.due)} (Paris)` }) : '',
     creer('button', { type: 'button', textContent: 'Archiver', onclick: () => faux.archiverCarte(carte.id) }),
   ]);
-  const enfants = [creer('div', { className: 'carte-titre', textContent: carte.name }), pied];
+  const etiquettes = carte.idLabels
+    .map((id) => faux.etat.etiquettes.find((e) => e.id === id))
+    .filter(Boolean)
+    .map((e) => creer('span', { className: `etiquette etiquette-${e.color || 'aucune'}`, textContent: e.name }));
+  const enfants = [
+    etiquettes.length ? creer('div', { className: 'etiquettes' }, etiquettes) : '',
+    creer('div', { className: 'carte-titre', textContent: carte.name }),
+    pied,
+  ];
   if (carte.desc) {
     enfants.push(
       creer('details', { open: carte.id === faux.derniereCarte }, [
@@ -139,6 +148,30 @@ el('ajout-colonne').addEventListener('submit', (e) => {
   const nom = el('nom-colonne').value.trim();
   if (nom) faux.ajouterColonne(nom);
   el('nom-colonne').value = '';
+});
+
+el('supprimer-journal').addEventListener('click', () => {
+  const etiquette = trouverEtiquetteJournal(faux.etat.etiquettes);
+  if (etiquette) faux.supprimerEtiquette(etiquette.id);
+});
+
+// Même liste que le bouton du vrai tableau (js/connector.js), à partir des cartes simulées.
+function afficherArticlesDuJournal() {
+  const { cartes, colonnes, etiquettes } = faux.etat;
+  const ouvertes = new Map(colonnes.filter((c) => !c.closed).map((c) => [c.id, c.name]));
+  const avecEtiquettes = cartes.map((c) => ({ ...c, labels: c.idLabels.map((id) => etiquettes.find((e) => e.id === id)).filter(Boolean) }));
+  const articles = cartesDuJournal(avecEtiquettes).filter((c) => ouvertes.has(c.idList));
+  const liste = el('articles-journal');
+  liste.hidden = false;
+  liste.replaceChildren(
+    ...(articles.length
+      ? articles.map((c) => creer('li', { textContent: `${c.name} — ${ouvertes.get(c.idList)}` }))
+      : [creer('li', { textContent: "Aucun article pour le journal pour l'instant." })]),
+  );
+}
+el('voir-journal').addEventListener('click', afficherArticlesDuJournal);
+faux.surChangement(() => {
+  if (!el('articles-journal').hidden) afficherArticlesDuJournal();
 });
 
 el('recharger').addEventListener('click', chargerFormulaire);

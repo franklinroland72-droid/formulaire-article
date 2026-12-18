@@ -202,3 +202,8 @@ input { font: inherit; padding: 3px 6px; }
   .disposition { grid-template-columns: 1fr; }
   .fenetre { position: static; }
 }
+
+.etiquettes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.etiquette { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 3px; color: #fff; background: #8590a2; }
+.etiquette-orange { background: #e56910; }
+.etiquette-red { background: #c9372c; }

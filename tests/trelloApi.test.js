@@ -46,6 +46,18 @@ describe('API Trello', () => {
     assert.deepEqual(JSON.parse(options.body), carte);
   });
 
+  test('lit les étiquettes du tableau et en crée une sur ce tableau', async () => {
+    const f = fauxFetch({ ok: true, status: 200, json: async () => ({ id: 'e1' }) });
+    const api = creerApiTableau({ cle: 'C', token: 'T', idTableau: 'b1', fetch: f });
+    await api.listerEtiquettes();
+    assert.equal(f.appels[0].url.pathname, '/1/boards/b1/labels');
+    assert.equal(f.appels[0].options.method, 'GET');
+    await api.creerEtiquette({ name: 'Journal', color: 'red' });
+    assert.equal(f.appels[1].url.pathname, '/1/labels');
+    assert.equal(f.appels[1].options.method, 'POST');
+    assert.deepEqual(JSON.parse(f.appels[1].options.body), { name: 'Journal', color: 'red', idBoard: 'b1' });
+  });
+
   test("n'envoie pas d'échéance quand il n'y en a pas", async () => {
     const f = fauxFetch({ ok: true, status: 200, json: async () => ({}) });
     await creerApiTableau({ cle: 'C', token: 'T', idTableau: 'b1', fetch: f }).creerCarte({ name: 'N', due: null });

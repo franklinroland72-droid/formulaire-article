@@ -8,11 +8,15 @@ export const DONNEES_INITIALES = Object.freeze({
     { id: 'col-relecture', name: 'En relecture', closed: false },
     { id: 'col-publie', name: 'Publié', closed: false },
   ],
+  etiquettes: [
+    { id: 'etq-journal', name: 'Journal', color: 'red' },
+    { id: 'etq-urgent', name: 'Urgent', color: 'orange' },
+  ],
   cartes: [
-    { id: 'c-1', name: 'Le vélo en ville', idList: 'col-idees', closed: false, due: null, desc: '' },
-    { id: 'c-2', name: 'Histoire du quartier', idList: 'col-ecriture', closed: false, due: null, desc: '' },
-    { id: 'c-3', name: 'Entretien avec la bibliothécaire', idList: 'col-relecture', closed: false, due: null, desc: '' },
-    { id: 'c-4', name: 'Article archivé', idList: 'col-publie', closed: true, due: null, desc: '' },
+    { id: 'c-1', name: 'Le vélo en ville', idList: 'col-idees', closed: false, due: null, desc: '', idLabels: [] },
+    { id: 'c-2', name: 'Histoire du quartier', idList: 'col-ecriture', closed: false, due: null, desc: '', idLabels: ['etq-journal'] },
+    { id: 'c-3', name: 'Entretien avec la bibliothécaire', idList: 'col-relecture', closed: false, due: null, desc: '', idLabels: [] },
+    { id: 'c-4', name: 'Article archivé', idList: 'col-publie', closed: true, due: null, desc: '', idLabels: [] },
   ],
 });
 
@@ -62,6 +66,12 @@ export function creerFauxTrello({ delaiLentMs = 3000 } = {}) {
     if (c) c.closed = true;
     prevenir();
   };
+  // Supprimer une étiquette la retire aussi des cartes, comme dans Trello.
+  faux.supprimerEtiquette = (id) => {
+    faux.etat.etiquettes = faux.etat.etiquettes.filter((e) => e.id !== id);
+    for (const c of faux.etat.cartes) c.idLabels = c.idLabels.filter((x) => x !== id);
+    prevenir();
+  };
   faux.archiverCarte = (id) => {
     const c = faux.etat.cartes.find((x) => x.id === id);
     if (c) c.closed = true;
@@ -95,16 +105,34 @@ export function creerFauxTrello({ delaiLentMs = 3000 } = {}) {
       return reponse(200, cartes.map(({ id, name, closed }) => ({ id, name, closed })));
     }
 
+    m = chemin.match(/^\/1\/boards\/[^/]+\/labels$/);
+    if (methode === 'GET' && m) {
+      return reponse(200, faux.etat.etiquettes);
+    }
+
+    if (methode === 'POST' && chemin === '/1/labels') {
+      if (faux.mode === 'panne-creation') return null;
+      if (!corps || !corps.idBoard || typeof corps.name !== 'string') return reponse(400, { message: 'invalid label' });
+      const etiquette = { id: `etq-${++faux.compteur}`, name: corps.name, color: corps.color || null };
+      faux.etat.etiquettes.push(etiquette);
+      return reponse(200, etiquette);
+    }
+
     if (methode === 'POST' && chemin === '/1/cards') {
       if (faux.mode === 'panne-creation') return null;
       const colonne = faux.etat.colonnes.find((c) => c.id === corps.idList && !c.closed);
       if (!colonne || !corps.name) return reponse(400, { message: 'invalid value for idList' });
+      const idLabels = corps.idLabels || [];
+      if (!idLabels.every((id) => faux.etat.etiquettes.some((e) => e.id === id))) {
+        return reponse(400, { message: 'invalid value for idLabels' });
+      }
       const carte = {
         id: `c-${++faux.compteur}`,
         name: corps.name,
         desc: corps.desc || '',
         due: corps.due || null,
         idList: corps.idList,
+        idLabels,
         closed: false,
       };
       if (corps.pos === 'top') faux.etat.cartes.unshift(carte);

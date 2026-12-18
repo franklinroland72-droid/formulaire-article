@@ -12,7 +12,7 @@ const COLONNES = [
 const LIEN = 'https://docs.google.com/document/d/abc123/edit';
 
 function saisieValide(surcharge = {}) {
-  return { nom: 'Mon article', auteur: 'Marie Dupont', lien: LIEN, description: '', date: '', colonne: '', ...surcharge };
+  return { nom: 'Mon article', auteur: 'Marie Dupont', lien: LIEN, journal: 'non', description: '', date: '', colonne: '', ...surcharge };
 }
 
 function contexte(surcharge = {}) {
@@ -44,18 +44,19 @@ describe('Validation', () => {
 
   test('signale toutes les erreurs en une seule fois, dans l\'ordre des champs', () => {
     const r = valider(
-      { nom: '   ', auteur: '', lien: '', description: 'x'.repeat(2001), date: '2026-12-14', colonne: 'supprimée' },
+      { nom: '   ', auteur: '', lien: '', journal: '', description: 'x'.repeat(2001), date: '2026-12-14', colonne: 'supprimée' },
       contexte(),
     );
     assert.deepEqual(messages(r), [
       ERREURS.NOM_VIDE,
       ERREURS.AUTEUR_VIDE,
       ERREURS.LIEN_VIDE,
+      ERREURS.JOURNAL_VIDE,
       ERREURS.DESCRIPTION_TROP_LONGUE,
       ERREURS.DATE_PASSEE,
       ERREURS.COLONNE_INTROUVABLE,
     ]);
-    assert.deepEqual(r.erreurs.map((e) => e.champ), ['nom', 'auteur', 'lien', 'description', 'date', 'colonne']);
+    assert.deepEqual(r.erreurs.map((e) => e.champ), ['nom', 'auteur', 'lien', 'journal', 'description', 'date', 'colonne']);
   });
 
   describe("Nom de l'article", () => {
@@ -126,6 +127,22 @@ describe('Validation', () => {
         messages(valider(saisieValide({ lien: 'https://docs.google.com/document/d/abc123/view' }), contexte())),
         [ERREURS.LIEN_LECTURE_SEULE],
       );
+    });
+  });
+
+  describe('Article pour le journal', () => {
+    test('Oui et Non acceptés', () => {
+      assert.deepEqual(messages(valider(saisieValide({ journal: 'oui' }), contexte())), []);
+      assert.deepEqual(messages(valider(saisieValide({ journal: 'non' }), contexte())), []);
+    });
+
+    test('laissé vide : refusé', () => {
+      assert.deepEqual(messages(valider(saisieValide({ journal: '' }), contexte())), [ERREURS.JOURNAL_VIDE]);
+      assert.deepEqual(messages(valider(saisieValide({ journal: undefined }), contexte())), [ERREURS.JOURNAL_VIDE]);
+    });
+
+    test('valeur inattendue : refusée', () => {
+      assert.deepEqual(messages(valider(saisieValide({ journal: 'peut-être' }), contexte())), [ERREURS.JOURNAL_VIDE]);
     });
   });
 
