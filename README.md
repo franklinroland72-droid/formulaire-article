@@ -9,6 +9,7 @@ Site statique, sans serveur ni étape de compilation : les fichiers sont servis 
 | Fichier | Rôle |
 | --- | --- |
 | `index.html`, `js/connector.js` | Connecteur : déclare les boutons de tableau « Ajouter un article » (visible des seuls membres qui peuvent modifier le tableau) et « Articles du journal » |
+| `journal.html`, `js/journal.js`, `js/tableauJournal.js`, `css/journal.css` | Fenêtre « Articles du journal » : tableau sans bordure, nom de l'article puis sa colonne ; un clic ouvre la carte |
 | `form.html`, `js/form.js`, `css/form.css` | Page du formulaire, ouverte dans une fenêtre de Trello |
 | `icones/` | Icônes des boutons de tableau, en version claire et blanche (fond sombre) ; `icon.svg` reste l'icône du Power-Up |
 | `js/config.js` | Clé API du Power-Up, à renseigner |
@@ -28,7 +29,7 @@ Site statique, sans serveur ni étape de compilation : les fichiers sont servis 
 npm test
 ```
 
-Aucune dépendance à installer (Node 14.18 ou plus récent). Les tests couvrent la logique de `js/core/`, le client API avec un faux `fetch`, et le connecteur (`js/connector.js`) avec une fausse bibliothèque Power-Up : boutons déclarés, liste des articles du journal, ouverture de la carte au clic. Pour `form.html`, ils vérifient seulement que les éléments lus par `js/form.js` existent. Le fonctionnement de la page elle-même (`js/form.js`) se vérifie à la main dans Trello ou dans la maquette.
+Aucune dépendance à installer (Node 14.18 ou plus récent). Les tests couvrent la logique de `js/core/`, le client API avec un faux `fetch`, et le connecteur (`js/connector.js`) et la fenêtre « Articles du journal » (`js/journal.js`, `js/tableauJournal.js`, avec un faux DOM) avec une fausse bibliothèque Power-Up : boutons déclarés, liste des articles du journal transmise à la fenêtre `journal.html`. Pour `form.html`, ils vérifient seulement que les éléments lus par `js/form.js` existent. Le fonctionnement de la page elle-même (`js/form.js`) se vérifie à la main dans Trello ou dans la maquette.
 
 ## Maquette pour essayer en local
 

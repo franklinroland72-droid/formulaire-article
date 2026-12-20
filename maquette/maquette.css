@@ -207,3 +207,13 @@ input { font: inherit; padding: 3px 6px; }
 .etiquette { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 3px; color: #fff; background: #8590a2; }
 .etiquette-orange { background: #e56910; }
 .etiquette-red { background: #c9372c; }
+
+/* Fenêtre « Articles du journal » : même largeur qu'une fenêtre de Trello. */
+.fenetre-journal {
+  max-width: 304px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  margin-top: 8px;
+}
+.fenetre-journal:has(table[hidden]) { display: none; }

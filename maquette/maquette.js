@@ -2,7 +2,8 @@
 // la bibliothèque Power-Up de Trello et l'accès réseau par des simulations.
 import { creerFauxTrello, creerFauxPowerUp } from './fauxTrello.js';
 import { creerFauxGoogle } from './fauxGoogle.js';
-import { cartesDuJournal, trouverEtiquetteJournal } from '../js/core/journal.js';
+import { lignesDuJournal, trouverEtiquetteJournal } from '../js/core/journal.js';
+import { remplirTableauJournal } from '../js/tableauJournal.js';
 
 const faux = creerFauxTrello();
 const fauxGoogle = creerFauxGoogle({ noter: faux.noter, vraiFetch: window.fetch.bind(window) });
@@ -83,7 +84,9 @@ function carteDom(carte) {
       ]),
     );
   }
-  return creer('div', { className: `carte${carte.id === faux.derniereCarte ? ' nouvelle' : ''}` }, enfants);
+  const dom = creer('div', { className: `carte${carte.id === faux.derniereCarte ? ' nouvelle' : ''}` }, enfants);
+  dom.dataset.carte = carte.id;
+  return dom;
 }
 
 function afficherTableau() {
@@ -155,19 +158,17 @@ el('supprimer-journal').addEventListener('click', () => {
   if (etiquette) faux.supprimerEtiquette(etiquette.id);
 });
 
-// Même liste que le bouton du vrai tableau (js/connector.js), à partir des cartes simulées.
+// Même tableau que la fenêtre du vrai bouton (journal.html), à partir des cartes simulées.
 function afficherArticlesDuJournal() {
   const { cartes, colonnes, etiquettes } = faux.etat;
-  const ouvertes = new Map(colonnes.filter((c) => !c.closed).map((c) => [c.id, c.name]));
   const avecEtiquettes = cartes.map((c) => ({ ...c, labels: c.idLabels.map((id) => etiquettes.find((e) => e.id === id)).filter(Boolean) }));
-  const articles = cartesDuJournal(avecEtiquettes).filter((c) => ouvertes.has(c.idList));
-  const liste = el('articles-journal');
-  liste.hidden = false;
-  liste.replaceChildren(
-    ...(articles.length
-      ? articles.map((c) => creer('li', { textContent: `${c.name} — ${ouvertes.get(c.idList)}` }))
-      : [creer('li', { textContent: "Aucun article pour le journal pour l'instant." })]),
-  );
+  const lignes = lignesDuJournal(avecEtiquettes, colonnes.filter((c) => !c.closed));
+  const tableau = el('articles-journal');
+  tableau.hidden = false;
+  remplirTableauJournal(tableau, lignes, (id) => {
+    const carte = document.querySelector(`[data-carte="${id}"]`);
+    if (carte) carte.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 }
 el('voir-journal').addEventListener('click', afficherArticlesDuJournal);
 faux.surChangement(() => {

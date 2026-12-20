@@ -1,0 +1,26 @@
+/* Liste « Articles du journal » : un tableau sans bordure, nom à gauche, colonne à droite. */
+
+.tableau-journal {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tableau-journal td {
+  padding: 6px 8px;
+  vertical-align: top;
+}
+.tableau-journal tr:not(:has(.vide)) { cursor: pointer; }
+.tableau-journal tr:not(:has(.vide)):hover { background: var(--ds-background-neutral-hovered, #091e420f); }
+.tableau-journal button {
+  all: unset;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tableau-journal button:focus-visible { outline: 2px solid var(--ds-border-focused, #388bff); outline-offset: 2px; }
+.tableau-journal .colonne {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--ds-text-subtle, #626f86);
+}
+.tableau-journal .vide { color: var(--ds-text-subtle, #626f86); }

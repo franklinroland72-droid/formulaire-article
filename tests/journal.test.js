@@ -1,6 +1,6 @@
 import { strict as assert } from 'assert';
 import { describe, test } from './harness.js';
-import { estEtiquetteJournal, trouverEtiquetteJournal, cartesDuJournal } from '../js/core/journal.js';
+import { estEtiquetteJournal, trouverEtiquetteJournal, cartesDuJournal, lignesDuJournal } from '../js/core/journal.js';
 
 describe('Étiquette Journal', () => {
   test('reconnue sans tenir compte des majuscules ni des espaces', () => {
@@ -25,5 +25,15 @@ describe('Étiquette Journal', () => {
       { id: '5', name: 'Sans champ labels' },
     ];
     assert.deepEqual(cartesDuJournal(cartes).map((c) => c.id), ['4', '1']);
+  });
+
+  test('lignes du journal : nom et colonne, sans les colonnes absentes (archivées)', () => {
+    const cartes = [
+      { id: '1', name: 'B', idList: 'l1', labels: [{ name: 'Journal' }] },
+      { id: '2', name: 'A', idList: 'l-archivee', labels: [{ name: 'Journal' }] },
+      { id: '3', name: 'C', idList: 'l2', labels: [] },
+    ];
+    assert.deepEqual(lignesDuJournal(cartes, [{ id: 'l1', name: 'Idées' }, { id: 'l2', name: 'Prêt' }]), [{ id: '1', nom: 'B', colonne: 'Idées' }]);
+    assert.deepEqual(lignesDuJournal(cartes, undefined), []);
   });
 });

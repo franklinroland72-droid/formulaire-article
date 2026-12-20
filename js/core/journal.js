@@ -23,3 +23,12 @@ export function cartesDuJournal(cartes) {
     .filter((c) => !c.closed && (c.labels || []).some(estEtiquetteJournal))
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
+
+// Lignes de la liste « Articles du journal » : cartes étiquetées des colonnes ouvertes,
+// avec le nom de leur colonne. `colonnes` ne contient que les colonnes ouvertes.
+export function lignesDuJournal(cartes, colonnes) {
+  const nomColonne = new Map((colonnes || []).map((c) => [c.id, c.name]));
+  return cartesDuJournal(cartes)
+    .filter((c) => nomColonne.has(c.idList))
+    .map((c) => ({ id: c.id, nom: c.name, colonne: nomColonne.get(c.idList) }));
+}

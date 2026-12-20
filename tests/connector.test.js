@@ -1,6 +1,6 @@
 // Connecteur du Power-Up, chargé avec une fausse bibliothèque Power-Up de Trello.
 import { strict as assert } from 'assert';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { describe, test } from './harness.js';
 
 // js/connector.js appelle window.TrelloPowerUp.initialize dès son chargement.
@@ -93,21 +93,12 @@ describe('Connecteur', () => {
       });
       const popup = await ouvrirListe(t);
       assert.equal(popup.title, 'Articles du journal (2)');
-      assert.deepEqual(popup.items.map((i) => i.text), ['Été — En écriture', 'Zèbre — Idées']);
-      assert.ok(popup.search, 'la liste doit permettre de chercher');
-    });
-
-    test('un clic sur le nom de l\'article ouvre la carte correspondante', async () => {
-      const t = fauxT({
-        cartes: [
-          { id: 'c1', name: 'Premier', idList: 'l1', labels: [JOURNAL] },
-          { id: 'c2', name: 'Second', idList: 'l2', labels: [JOURNAL] },
-        ],
-      });
-      const popup = await ouvrirListe(t);
-      const t2 = fauxT();
-      await popup.items.find((i) => i.text.startsWith('Second')).callback(t2);
-      assert.deepEqual(t2.cartesOuvertes, ['c2']);
+      assert.equal(popup.url, './journal.html');
+      assert.equal(popup.search, undefined, 'pas de barre de recherche');
+      assert.deepEqual(popup.args.lignes, [
+        { id: 'c3', nom: 'Été', colonne: 'En écriture' },
+        { id: 'c1', nom: 'Zèbre', colonne: 'Idées' },
+      ]);
     });
 
     test('ignore les cartes archivées et celles des colonnes archivées', async () => {
@@ -119,13 +110,19 @@ describe('Connecteur', () => {
         ],
       });
       const popup = await ouvrirListe(t);
-      assert.deepEqual(popup.items.map((i) => i.text), ['Visible — Idées']);
+      assert.deepEqual(popup.args.lignes.map((l) => l.nom), ['Visible']);
     });
 
-    test('aucun article : un message, sans action au clic', async () => {
+    test('aucun article : liste vide, la fenêtre affiche un message', async () => {
       const popup = await ouvrirListe(fauxT({ cartes: [{ id: 'c1', name: 'Autre', idList: 'l1', labels: [] }] }));
       assert.equal(popup.title, 'Articles du journal (0)');
-      assert.deepEqual(popup.items, [{ text: "Aucun article pour le journal pour l'instant." }]);
+      assert.deepEqual(popup.args.lignes, []);
+    });
+
+    test('la fenêtre journal.html charge son script et son tableau', () => {
+      const html = readFileSync(new URL('../journal.html', import.meta.url), 'utf8');
+      assert.ok(html.includes('id="articles"'));
+      assert.ok(html.includes('./js/journal.js'));
     });
   });
 });
