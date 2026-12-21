@@ -1,7 +1,7 @@
 // Connecteur du Power-Up : ajoute au tableau les boutons « Ajouter un article »
 // et « Articles du journal ».
-import { CONFIG } from './config.js?v=1.0.1';
-import { lignesDuJournal } from './core/journal.js?v=1.0.1';
+import { CONFIG } from './config.js?v=1.0.3';
+import { lignesDuJournal } from './core/journal.js?v=1.0.3';
 
 // Version des fichiers, lue dans l'adresse de ce script (index.html charge « connector.js?v=… ») :
 // elle est transmise aux fenêtres pour que Trello ne garde pas d'anciennes pages en cache.
@@ -24,11 +24,11 @@ const ICONE_JOURNAL = icone('journal');
 async function afficherArticlesDuJournal(t) {
   const [cartes, colonnes] = await Promise.all([t.cards('id', 'name', 'labels', 'idList', 'closed'), t.lists('id', 'name')]);
   const lignes = lignesDuJournal(cartes, colonnes);
+  // Pas de titre Trello : illisible en mode sombre ; journal.html affiche le sien.
   return t.modal({
-    title: `Articles du journal (${lignes.length})`,
     url: versionnee('./journal.html'),
     args: { lignes },
-    height: Math.min(40 + Math.max(lignes.length, 1) * 56, 600),
+    height: Math.min(96 + Math.max(lignes.length, 1) * 56, 656),
     fullscreen: false,
   });
 }
@@ -42,8 +42,8 @@ window.TrelloPowerUp.initialize(
         // Seuls les membres qui peuvent modifier le tableau voient le bouton.
         condition: 'edit',
         callback: (t) =>
+          // Pas de titre Trello : illisible en mode sombre ; form.html affiche le sien.
           t.modal({
-            title: 'Ajouter un article',
             url: versionnee('./form.html'),
             height: 720,
             fullscreen: false,

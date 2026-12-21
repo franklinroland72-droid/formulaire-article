@@ -186,6 +186,8 @@ input { font: inherit; padding: 3px 6px; }
 }
 
 .fenetre-titre {
+  /* Barre vide, comme celle de Trello : le titre est dans form.html. */
+  min-height: 1.2em;
   padding: 10px 16px;
   font-weight: 600;
   border-bottom: 1px solid var(--bordure);

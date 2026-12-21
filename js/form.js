@@ -1,12 +1,12 @@
 // Page du formulaire, ouverte dans une fenêtre de Trello.
 // Ce fichier ne fait que relier la page au déroulé testé dans js/core/.
-import { CONFIG } from './config.js?v=1.0.1';
-import { creerApiTableau } from './trelloApi.js?v=1.0.1';
-import { creerVerificateurPartage } from './googleDocsPartage.js?v=1.0.1';
-import { envoyerArticle } from './core/envoi.js?v=1.0.1';
-import { colonneParDefaut } from './core/validation.js?v=1.0.1';
-import { aujourdhuiParis } from './core/dates.js?v=1.0.1';
-import { ERREURS, REFUS_INTRO } from './core/messages.js?v=1.0.1';
+import { CONFIG } from './config.js?v=1.0.3';
+import { creerApiTableau } from './trelloApi.js?v=1.0.3';
+import { creerVerificateurPartage } from './googleDocsPartage.js?v=1.0.3';
+import { envoyerArticle } from './core/envoi.js?v=1.0.3';
+import { colonneParDefaut } from './core/validation.js?v=1.0.3';
+import { aujourdhuiParis } from './core/dates.js?v=1.0.3';
+import { ERREURS, REFUS_INTRO } from './core/messages.js?v=1.0.3';
 
 const t = window.TrelloPowerUp.iframe({ appKey: CONFIG.cleApi, appName: CONFIG.nomApplication });
 const restApi = t.getRestApi();

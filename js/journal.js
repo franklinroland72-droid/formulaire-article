@@ -1,9 +1,12 @@
 // Fenêtre « Articles du journal », ouverte par le bouton de tableau (js/connector.js).
 // Les lignes arrivent toutes prêtes du connecteur ; un clic ferme la fenêtre et ouvre la carte.
-import { CONFIG } from './config.js?v=1.0.1';
-import { remplirTableauJournal } from './tableauJournal.js?v=1.0.1';
+import { CONFIG } from './config.js?v=1.0.3';
+import { remplirTableauJournal } from './tableauJournal.js?v=1.0.3';
 
 const t = window.TrelloPowerUp.iframe({ appKey: CONFIG.cleApi, appName: CONFIG.nomApplication });
-remplirTableauJournal(document.getElementById('articles'), t.arg('lignes') || [], (id) =>
+const lignes = t.arg('lignes') || [];
+const titre = document.getElementById('titre');
+if (titre) titre.textContent = `Articles du journal (${lignes.length})`;
+remplirTableauJournal(document.getElementById('articles'), lignes, (id) =>
   Promise.resolve(t.showCard(id)).then(() => t.closeModal()),
 );

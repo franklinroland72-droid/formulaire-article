@@ -89,7 +89,7 @@ describe('Connecteur', () => {
       });
       const popup = await ouvrirListe(t);
       assert.equal(popup.fullscreen, false, 'fenêtre modale large, pas une popup de 304 px');
-      assert.equal(popup.title, 'Articles du journal (2)');
+      assert.equal(popup.title, undefined, 'pas de titre Trello, illisible en mode sombre : la page affiche le sien');
       assert.equal(popup.url, './journal.html');
       assert.equal(popup.search, undefined, 'pas de barre de recherche');
       assert.deepEqual(popup.args.lignes, [
@@ -112,7 +112,7 @@ describe('Connecteur', () => {
 
     test('aucun article : liste vide, la fenêtre affiche un message', async () => {
       const popup = await ouvrirListe(fauxT({ cartes: [{ id: 'c1', name: 'Autre', idList: 'l1', labels: [] }] }));
-      assert.equal(popup.title, 'Articles du journal (0)');
+      assert.equal(popup.title, undefined);
       assert.deepEqual(popup.args.lignes, []);
     });
 
