@@ -1,27 +1,35 @@
 // Connecteur du Power-Up : ajoute au tableau les boutons « Ajouter un article »
 // et « Articles du journal ».
-import { CONFIG } from './config.js';
-import { lignesDuJournal } from './core/journal.js';
+import { CONFIG } from './config.js?v=1.0.1';
+import { lignesDuJournal } from './core/journal.js?v=1.0.1';
+
+// Version des fichiers, lue dans l'adresse de ce script (index.html charge « connector.js?v=… ») :
+// elle est transmise aux fenêtres pour que Trello ne garde pas d'anciennes pages en cache.
+// Voir outils/nouvelleVersion.js.
+const VERSION = new URL(import.meta.url).searchParams.get('v');
+const versionnee = (adresse) => (VERSION ? `${adresse}?v=${VERSION}` : adresse);
 
 // Trello affiche l'icône « dark » sur un fond sombre (version blanche), « light » sur un fond clair.
 const icone = (nom) => ({
-  dark: new URL(`./icones/${nom}-blanc.svg`, window.location.href).href,
-  light: new URL(`./icones/${nom}.svg`, window.location.href).href,
+  dark: new URL(versionnee(`./icones/${nom}-blanc.svg`), window.location.href).href,
+  light: new URL(versionnee(`./icones/${nom}.svg`), window.location.href).href,
 });
 const ICONE_AJOUTER = icone('ajouter');
 const ICONE_JOURNAL = icone('journal');
 
 // Liste des cartes qui portent l'étiquette « Journal », en tableau : nom de l'article,
-// puis sa colonne. Un clic ouvre la carte (journal.html).
+// puis sa colonne et ses autres étiquettes. Un clic ouvre la carte (journal.html).
+// Fenêtre modale : une popup de Trello a une largeur fixe (304 px), trop étroite pour les titres.
 // Lue par la bibliothèque Power-Up, sans appel à l'API REST ni autorisation.
 async function afficherArticlesDuJournal(t) {
   const [cartes, colonnes] = await Promise.all([t.cards('id', 'name', 'labels', 'idList', 'closed'), t.lists('id', 'name')]);
   const lignes = lignesDuJournal(cartes, colonnes);
-  return t.popup({
+  return t.modal({
     title: `Articles du journal (${lignes.length})`,
-    url: './journal.html',
+    url: versionnee('./journal.html'),
     args: { lignes },
-    height: Math.min(40 + Math.max(lignes.length, 1) * 32, 400),
+    height: Math.min(40 + Math.max(lignes.length, 1) * 56, 600),
+    fullscreen: false,
   });
 }
 
@@ -36,7 +44,7 @@ window.TrelloPowerUp.initialize(
         callback: (t) =>
           t.modal({
             title: 'Ajouter un article',
-            url: './form.html',
+            url: versionnee('./form.html'),
             height: 720,
             fullscreen: false,
           }),

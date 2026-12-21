@@ -25,14 +25,10 @@ const JOURNAL = { id: 'e1', name: 'Journal', color: 'red' };
 // Faux `t` : enregistre la fenêtre ouverte et les cartes affichées.
 function fauxT({ cartes = [], colonnes = COLONNES } = {}) {
   const t = {
-    popups: [],
     cartesOuvertes: [],
     modales: [],
     cards: async () => cartes,
     lists: async () => colonnes,
-    popup: async (options) => {
-      t.popups.push(options);
-    },
     showCard: async (id) => {
       t.cartesOuvertes.push(id);
     },
@@ -47,8 +43,8 @@ const bouton = (texte) => capacites['board-buttons']().find((b) => b.text === te
 
 async function ouvrirListe(t) {
   await bouton('Articles du journal').callback(t);
-  assert.equal(t.popups.length, 1);
-  return t.popups[0];
+  assert.equal(t.modales.length, 1);
+  return t.modales[0];
 }
 
 describe('Connecteur', () => {
@@ -83,21 +79,22 @@ describe('Connecteur', () => {
       assert.equal(bouton('Articles du journal').condition, 'always');
     });
 
-    test('liste les cartes étiquetées Journal, par ordre alphabétique, avec leur colonne', async () => {
+    test('liste les cartes étiquetées Journal, par ordre alphabétique, avec leur colonne et leurs autres étiquettes', async () => {
       const t = fauxT({
         cartes: [
           { id: 'c1', name: 'Zèbre', idList: 'l1', labels: [JOURNAL] },
           { id: 'c2', name: 'Pas pour le journal', idList: 'l1', labels: [{ name: 'Urgent' }] },
-          { id: 'c3', name: 'Été', idList: 'l2', labels: [{ name: 'Urgent' }, { name: 'journal' }] },
+          { id: 'c3', name: 'Été', idList: 'l2', labels: [{ name: 'Urgent', color: 'orange' }, { name: 'journal' }] },
         ],
       });
       const popup = await ouvrirListe(t);
+      assert.equal(popup.fullscreen, false, 'fenêtre modale large, pas une popup de 304 px');
       assert.equal(popup.title, 'Articles du journal (2)');
       assert.equal(popup.url, './journal.html');
       assert.equal(popup.search, undefined, 'pas de barre de recherche');
       assert.deepEqual(popup.args.lignes, [
-        { id: 'c3', nom: 'Été', colonne: 'En écriture' },
-        { id: 'c1', nom: 'Zèbre', colonne: 'Idées' },
+        { id: 'c3', nom: 'Été', colonne: 'En écriture', etiquettes: [{ nom: 'Urgent', couleur: 'orange' }] },
+        { id: 'c1', nom: 'Zèbre', colonne: 'Idées', etiquettes: [] },
       ]);
     });
 
@@ -124,5 +121,25 @@ describe('Connecteur', () => {
       assert.ok(html.includes('id="articles"'));
       assert.ok(html.includes('./js/journal.js'));
     });
+  });
+
+  test('chargé avec « ?v= », transmet la version aux fenêtres et aux icônes', async () => {
+    let versionnees = null;
+    globalThis.window = {
+      location: { href: 'https://exemple.github.io/formulaire-article/index.html' },
+      TrelloPowerUp: { initialize: (c) => (versionnees = c) },
+    };
+    try {
+      await import('../js/connector.js?v=9.9.9');
+    } finally {
+      delete globalThis.window;
+    }
+    const [ajouter, journal] = versionnees['board-buttons']();
+    assert.ok(ajouter.icon.light.endsWith('/icones/ajouter.svg?v=9.9.9'));
+    assert.ok(journal.icon.dark.endsWith('/icones/journal-blanc.svg?v=9.9.9'));
+    const t = fauxT();
+    ajouter.callback(t);
+    await journal.callback(t);
+    assert.deepEqual(t.modales.map((m) => m.url), ['./form.html?v=9.9.9', './journal.html?v=9.9.9']);
   });
 });

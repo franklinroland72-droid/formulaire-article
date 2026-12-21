@@ -33,7 +33,25 @@ describe('Étiquette Journal', () => {
       { id: '2', name: 'A', idList: 'l-archivee', labels: [{ name: 'Journal' }] },
       { id: '3', name: 'C', idList: 'l2', labels: [] },
     ];
-    assert.deepEqual(lignesDuJournal(cartes, [{ id: 'l1', name: 'Idées' }, { id: 'l2', name: 'Prêt' }]), [{ id: '1', nom: 'B', colonne: 'Idées' }]);
+    assert.deepEqual(lignesDuJournal(cartes, [{ id: 'l1', name: 'Idées' }, { id: 'l2', name: 'Prêt' }]), [
+      { id: '1', nom: 'B', colonne: 'Idées', etiquettes: [] },
+    ]);
     assert.deepEqual(lignesDuJournal(cartes, undefined), []);
+  });
+
+  test('lignes du journal : toutes les étiquettes de la carte sauf « Journal », dans leur ordre', () => {
+    const cartes = [
+      {
+        id: '1',
+        name: 'A',
+        idList: 'l1',
+        labels: [{ name: 'Relecture politique', color: 'blue' }, { name: 'JOURNAL', color: 'red' }, { name: '', color: 'green' }, { name: 'Sans couleur' }],
+      },
+    ];
+    assert.deepEqual(lignesDuJournal(cartes, [{ id: 'l1', name: 'Idées' }])[0].etiquettes, [
+      { nom: 'Relecture politique', couleur: 'blue' },
+      { nom: '', couleur: 'green' },
+      { nom: 'Sans couleur', couleur: null },
+    ]);
   });
 });

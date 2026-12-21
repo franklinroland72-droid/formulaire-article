@@ -14,7 +14,7 @@ export const DONNEES_INITIALES = Object.freeze({
   ],
   cartes: [
     { id: 'c-1', name: 'Le vélo en ville', idList: 'col-idees', closed: false, due: null, desc: '', idLabels: [] },
-    { id: 'c-2', name: 'Histoire du quartier', idList: 'col-ecriture', closed: false, due: null, desc: '', idLabels: ['etq-journal'] },
+    { id: 'c-2', name: 'Histoire du quartier', idList: 'col-ecriture', closed: false, due: null, desc: '', idLabels: ['etq-journal', 'etq-urgent'] },
     { id: 'c-3', name: 'Entretien avec la bibliothécaire', idList: 'col-relecture', closed: false, due: null, desc: '', idLabels: [] },
     { id: 'c-4', name: 'Article archivé', idList: 'col-publie', closed: true, due: null, desc: '', idLabels: [] },
   ],

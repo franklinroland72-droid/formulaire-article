@@ -208,9 +208,9 @@ input { font: inherit; padding: 3px 6px; }
 .etiquette-orange { background: #e56910; }
 .etiquette-red { background: #c9372c; }
 
-/* Fenêtre « Articles du journal » : même largeur qu'une fenêtre de Trello. */
+/* Fenêtre « Articles du journal » : environ la largeur de la fenêtre modale de Trello. */
 .fenetre-journal {
-  max-width: 304px;
+  max-width: 640px;
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: 6px;

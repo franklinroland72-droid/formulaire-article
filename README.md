@@ -9,7 +9,7 @@ Site statique, sans serveur ni étape de compilation : les fichiers sont servis 
 | Fichier | Rôle |
 | --- | --- |
 | `index.html`, `js/connector.js` | Connecteur : déclare les boutons de tableau « Ajouter un article » (visible des seuls membres qui peuvent modifier le tableau) et « Articles du journal » |
-| `journal.html`, `js/journal.js`, `js/tableauJournal.js`, `css/journal.css` | Fenêtre « Articles du journal » : tableau sans bordure, nom de l'article puis sa colonne ; un clic ouvre la carte |
+| `journal.html`, `js/journal.js`, `js/tableauJournal.js`, `css/journal.css` | Fenêtre « Articles du journal » (fenêtre modale, plus large qu'une popup) : tableau sans bordure, nom de l'article ; à droite sa colonne et, en dessous, ses étiquettes sauf « Journal » ; un clic ouvre la carte |
 | `form.html`, `js/form.js`, `css/form.css` | Page du formulaire, ouverte dans une fenêtre de Trello |
 | `icones/` | Icônes des boutons de tableau, en version claire et blanche (fond sombre) ; `icon.svg` reste l'icône du Power-Up |
 | `js/config.js` | Clé API du Power-Up, à renseigner |
@@ -42,6 +42,16 @@ Puis ouvrir http://localhost:8000/maquette/. Le formulaire affiché est le vrai 
 À gauche, un faux tableau montre les cartes créées (description Markdown brute, échéance à l'heure de Paris) et la liste des appels à Trello et à Google. Des commandes permettent de simuler les cas difficiles : document Google Docs en lecture seule, privé ou impossible à vérifier, Trello lent, en panne ou en panne à la création, autorisation expirée, membre pas encore autorisé, colonne supprimée ou ajoutée pendant que le formulaire est ouvert, carte archivée, étiquette « Journal » supprimée du tableau. Le bouton « Articles du journal » de la maquette affiche la même liste que celui du vrai tableau.
 
 Le même faux Trello sert aux tests d'intégration ([tests/integration.test.js](tests/integration.test.js)).
+
+## Publier une mise à jour
+
+Trello et GitHub Pages gardent en cache les pages, scripts et feuilles de style. Avant chaque publication, lancer :
+
+```sh
+npm run nouvelle-version          # 1.0.1 → 1.0.2 (ou : npm run nouvelle-version 2.0.0)
+```
+
+Le script ([outils/nouvelleVersion.js](outils/nouvelleVersion.js)) met le numéro dans `package.json` et ajoute `?v=<version>` à chaque adresse locale des pages HTML et des `import` de `js/`. Le connecteur lit ce numéro dans sa propre adresse et le transmet aux fenêtres (`form.html`, `journal.html`) et aux icônes. Les tests échouent si une adresse n'a pas le bon numéro. Seul `index.html`, dont l'adresse est fixée dans l'administration de Trello, reste soumis au cache de GitHub Pages (une dizaine de minutes).
 
 ## Mise en place
 

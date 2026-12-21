@@ -1,12 +1,13 @@
 {
   "name": "formulaire-article-trello",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Power-Up Trello : formulaire d'ajout d'article sur le tableau de suivi.",
   "type": "module",
   "scripts": {
     "test": "node tests/run.js",
-    "maquette": "node outils/serveur.js"
+    "maquette": "node outils/serveur.js",
+    "nouvelle-version": "node outils/nouvelleVersion.js"
   },
   "engines": {
     "node": ">=14.18"

@@ -58,11 +58,18 @@ function fauxTableau({ avecCorps = true } = {}) {
 }
 
 const LIGNES = [
-  { id: 'c1', nom: 'Été', colonne: 'En écriture' },
-  { id: 'c2', nom: 'Zèbre', colonne: 'Idées' },
+  { id: 'c1', nom: 'Été', colonne: 'En écriture', etiquettes: [{ nom: 'Urgent', couleur: 'orange' }, { nom: 'Relecture', couleur: null }] },
+  { id: 'c2', nom: 'Zèbre', colonne: 'Idées', etiquettes: [] },
 ];
 
-// Lecture du tableau rempli : une liste de [texte de la 1re cellule, texte de la 2e].
+// Étiquettes affichées sous la colonne : [texte, classe] de chaque pastille.
+const etiquettesDe = (tr) => {
+  const bloc = tr.enfants[1].enfants[1];
+  return bloc ? bloc.enfants.map((p) => [p.textContent, p.className]) : [];
+};
+
+// Lecture du tableau rempli : une liste de [texte de la 1re cellule, texte de la 2e]
+// (pour la 2e, le nom de la colonne, premier élément de la cellule).
 const lire = (tableau) =>
   tableau.tBodies[0].enfants.map((tr) =>
     tr.enfants.map((td) => (td.enfants[0] ? td.enfants[0].textContent : td.textContent)),
@@ -87,6 +94,18 @@ describe('Tableau des articles du journal', () => {
     assert.equal(nom.enfants[0].balise, 'button');
     assert.equal(nom.enfants[0].type, 'button');
     assert.equal(colonne.className, 'colonne');
+  });
+
+  test('les étiquettes sont juste sous le nom de la colonne, avec leur couleur', () => {
+    const tableau = fauxTableau();
+    remplirTableauJournal(tableau, LIGNES, () => {});
+    const [premiere, seconde] = tableau.tBodies[0].enfants;
+    assert.equal(premiere.enfants[1].enfants[1].className, 'etiquettes-carte');
+    assert.deepEqual(etiquettesDe(premiere), [
+      ['Urgent', 'pastille pastille-orange'],
+      ['Relecture', 'pastille pastille-aucune'],
+    ]);
+    assert.equal(seconde.enfants[1].enfants.length, 1, 'pas de bloc vide sans étiquette');
   });
 
   test('un clic sur le nom ouvre la carte, une seule fois', () => {
@@ -142,15 +161,17 @@ describe('Fenêtre journal.html', () => {
     assert.ok(!/type="search"|<input/i.test(html));
   });
 
-  test('affiche les lignes reçues du connecteur, ouvre la carte au clic et ajuste sa hauteur', async () => {
+  test('affiche les lignes reçues du connecteur ; un clic ouvre la carte puis ferme la fenêtre', async () => {
     const tableau = fauxTableau();
     const ouvertes = [];
-    const tailles = [];
+    const evenements = [];
     const fauxT = {
       arg: (nom) => (nom === 'lignes' ? LIGNES : undefined),
-      showCard: (id) => ouvertes.push(id),
-      render: (fn) => fn(),
-      sizeTo: (selecteur) => tailles.push(selecteur),
+      showCard: async (id) => {
+        ouvertes.push(id);
+        evenements.push('carte');
+      },
+      closeModal: () => evenements.push('fermée'),
     };
     globalThis.window = { TrelloPowerUp: { iframe: () => fauxT } };
     globalThis.document.getElementById = (id) => (id === 'articles' ? tableau : null);
@@ -166,6 +187,7 @@ describe('Fenêtre journal.html', () => {
     ]);
     tableau.tBodies[0].enfants[0].enfants[0].enfants[0].cliquer();
     assert.deepEqual(ouvertes, ['c1']);
-    assert.deepEqual(tailles, ['#articles']);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(evenements, ['carte', 'fermée']);
   });
 });

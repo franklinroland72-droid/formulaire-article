@@ -2,18 +2,18 @@
 // création de la carte. Les accès à Trello et à Google sont injectés, ce qui
 // permet de tester sans réseau.
 
-import { valider } from './validation.js';
-import { construireDescription } from './description.js';
-import { echeanceParis } from './dates.js';
+import { valider } from './validation.js?v=1.0.1';
+import { construireDescription } from './description.js?v=1.0.1';
+import { echeanceParis } from './dates.js?v=1.0.1';
 import {
   verifierLienGoogleDocs,
   LIEN_OK,
   PARTAGE_LECTEUR,
   PARTAGE_PRIVE,
   PARTAGE_INCONNU,
-} from './googleDocs.js';
-import { ETIQUETTE_JOURNAL, trouverEtiquetteJournal } from './journal.js';
-import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js';
+} from './googleDocs.js?v=1.0.1';
+import { ETIQUETTE_JOURNAL, trouverEtiquetteJournal } from './journal.js?v=1.0.1';
+import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js?v=1.0.1';
 
 /**
  * @typedef {object} ApiTableau

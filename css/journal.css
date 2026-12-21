@@ -1,4 +1,5 @@
-/* Liste « Articles du journal » : un tableau sans bordure, nom à gauche, colonne à droite. */
+/* Liste « Articles du journal » : un tableau sans bordure, nom à gauche ; à droite, la colonne
+   et, en dessous, les étiquettes de la carte. */
 
 .tableau-journal {
   width: 100%;
@@ -18,9 +19,61 @@
 }
 .tableau-journal button:focus-visible { outline: 2px solid var(--ds-border-focused, #388bff); outline-offset: 2px; }
 .tableau-journal .colonne {
-  width: 1%;
-  white-space: nowrap;
+  width: 35%;
   text-align: right;
   color: var(--ds-text-subtle, #626f86);
 }
 .tableau-journal .vide { color: var(--ds-text-subtle, #626f86); }
+
+/* Étiquettes de la carte, aux couleurs de Trello. */
+.etiquettes-carte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+}
+.pastille {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  min-height: 16px;
+  min-width: 40px;
+  padding: 0 8px;
+  border-radius: 3px;
+  color: #172b4d;
+  background: #dcdfe4;
+  text-align: center;
+}
+.pastille-green { background: #4bce97; }
+.pastille-yellow { background: #f5cd47; }
+.pastille-orange { background: #fea362; }
+.pastille-red { background: #f87168; }
+.pastille-purple { background: #9f8fef; }
+.pastille-blue { background: #579dff; }
+.pastille-sky { background: #6cc3e0; }
+.pastille-lime { background: #94c748; }
+.pastille-pink { background: #e774bb; }
+.pastille-black { background: #8590a2; }
+.pastille-green_light { background: #baf3db; }
+.pastille-yellow_light { background: #f8e6a0; }
+.pastille-orange_light { background: #fedec8; }
+.pastille-red_light { background: #ffd5d2; }
+.pastille-purple_light { background: #dfd8fd; }
+.pastille-blue_light { background: #cce0ff; }
+.pastille-sky_light { background: #c6edfb; }
+.pastille-lime_light { background: #d3f1a7; }
+.pastille-pink_light { background: #fdd0ec; }
+.pastille-black_light { background: #dcdfe4; }
+.pastille-green_dark, .pastille-yellow_dark, .pastille-orange_dark, .pastille-red_dark, .pastille-purple_dark,
+.pastille-blue_dark, .pastille-sky_dark, .pastille-lime_dark, .pastille-pink_dark, .pastille-black_dark { color: #fff; }
+.pastille-green_dark { background: #1f845a; }
+.pastille-yellow_dark { background: #946f00; }
+.pastille-orange_dark { background: #c25100; }
+.pastille-red_dark { background: #c9372c; }
+.pastille-purple_dark { background: #6e5dc6; }
+.pastille-blue_dark { background: #0c66e4; }
+.pastille-sky_dark { background: #227d9b; }
+.pastille-lime_dark { background: #5b7f24; }
+.pastille-pink_dark { background: #ae4787; }
+.pastille-black_dark { background: #626f86; }

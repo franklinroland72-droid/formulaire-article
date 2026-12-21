@@ -25,10 +25,18 @@ export function cartesDuJournal(cartes) {
 }
 
 // Lignes de la liste « Articles du journal » : cartes étiquetées des colonnes ouvertes,
-// avec le nom de leur colonne. `colonnes` ne contient que les colonnes ouvertes.
+// avec le nom de leur colonne et leurs autres étiquettes (toutes sauf « Journal »).
+// `colonnes` ne contient que les colonnes ouvertes.
 export function lignesDuJournal(cartes, colonnes) {
   const nomColonne = new Map((colonnes || []).map((c) => [c.id, c.name]));
   return cartesDuJournal(cartes)
     .filter((c) => nomColonne.has(c.idList))
-    .map((c) => ({ id: c.id, nom: c.name, colonne: nomColonne.get(c.idList) }));
+    .map((c) => ({
+      id: c.id,
+      nom: c.name,
+      colonne: nomColonne.get(c.idList),
+      etiquettes: (c.labels || [])
+        .filter((e) => e && !estEtiquetteJournal(e))
+        .map((e) => ({ nom: e.name || '', couleur: e.color || null })),
+    }));
 }
