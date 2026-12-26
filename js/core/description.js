@@ -27,19 +27,12 @@ export function echapperLigneSimple(texte) {
   return echapperLigne(texte.replace(/[\r\n]+/g, ' '));
 }
 
-// Les parenthèses et espaces casseraient le lien Markdown : on les encode.
-function encoderUrl(url) {
-  return url.replace(/[()\s<>]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
-}
-
 /**
- * @param {{auteur: string, lien: string, description: string}} valeurs  déjà nettoyées et validées
+ * Le lien du document n'y figure pas : il est en pièce jointe de la carte (voir envoi.js).
+ * @param {{auteur: string, description: string}} valeurs  déjà nettoyées et validées
  */
-export function construireDescription({ auteur, lien, description }) {
-  const lignes = [
-    `**Auteur :** ${echapperLigneSimple(auteur)}`,
-    `**Document :** [Ouvrir le document](${encoderUrl(lien)})`,
-  ];
+export function construireDescription({ auteur, description }) {
+  const lignes = [`**Auteur :** ${echapperLigneSimple(auteur)}`];
   if (description) {
     lignes.push('', echapperMarkdown(description));
   }

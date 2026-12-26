@@ -1,7 +1,7 @@
 // Connecteur du Power-Up : ajoute au tableau les boutons « Ajouter un article »
 // et « Articles du journal ».
-import { CONFIG } from './config.js?v=1.0.3';
-import { lignesDuJournal } from './core/journal.js?v=1.0.3';
+import { CONFIG } from './config.js?v=1.0.4';
+import { lignesDuJournal } from './core/journal.js?v=1.0.4';
 
 // Version des fichiers, lue dans l'adresse de ce script (index.html charge « connector.js?v=… ») :
 // elle est transmise aux fenêtres pour que Trello ne garde pas d'anciennes pages en cache.

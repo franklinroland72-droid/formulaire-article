@@ -133,6 +133,7 @@ export function creerFauxTrello({ delaiLentMs = 3000 } = {}) {
         due: corps.due || null,
         idList: corps.idList,
         idLabels,
+        piecesJointes: corps.urlSource ? [corps.urlSource] : [],
         closed: false,
       };
       if (corps.pos === 'top') faux.etat.cartes.unshift(carte);

@@ -40,6 +40,7 @@ describe('Intégration avec le faux Trello', () => {
     assert.equal(carte.name, 'Nouvel article');
     assert.equal(carte.idList, 'col-ecriture');
     assert.equal(carte.due, '2026-12-20T17:00:00.000Z');
+    assert.deepEqual(carte.piecesJointes, [saisie().lien]);
     assert.equal(faux.journal.filter((a) => a.methode === 'POST').length, 1);
   });
 

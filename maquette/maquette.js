@@ -76,6 +76,9 @@ function carteDom(carte) {
     creer('div', { className: 'carte-titre', textContent: carte.name }),
     pied,
   ];
+  for (const url of carte.piecesJointes || []) {
+    enfants.push(creer('a', { className: 'piece-jointe', href: url, target: '_blank', rel: 'noopener', textContent: `📎 ${url}` }));
+  }
   if (carte.desc) {
     enfants.push(
       creer('details', { open: carte.id === faux.derniereCarte }, [

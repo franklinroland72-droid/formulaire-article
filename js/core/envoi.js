@@ -2,18 +2,18 @@
 // création de la carte. Les accès à Trello et à Google sont injectés, ce qui
 // permet de tester sans réseau.
 
-import { valider } from './validation.js?v=1.0.3';
-import { construireDescription } from './description.js?v=1.0.3';
-import { echeanceParis } from './dates.js?v=1.0.3';
+import { valider } from './validation.js?v=1.0.4';
+import { construireDescription } from './description.js?v=1.0.4';
+import { echeanceParis } from './dates.js?v=1.0.4';
 import {
   verifierLienGoogleDocs,
   LIEN_OK,
   PARTAGE_LECTEUR,
   PARTAGE_PRIVE,
   PARTAGE_INCONNU,
-} from './googleDocs.js?v=1.0.3';
-import { ETIQUETTE_JOURNAL, trouverEtiquetteJournal } from './journal.js?v=1.0.3';
-import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js?v=1.0.3';
+} from './googleDocs.js?v=1.0.4';
+import { ETIQUETTE_JOURNAL, trouverEtiquetteJournal } from './journal.js?v=1.0.4';
+import { ERREURS, REFUS_INTRO, AVERTISSEMENT_PARTAGE_NON_VERIFIE, confirmation } from './messages.js?v=1.0.4';
 
 /**
  * @typedef {object} ApiTableau
@@ -62,10 +62,12 @@ export function preparerCarte(resultat, idEtiquetteJournal = null) {
   const { valeurs, colonne, lien } = resultat;
   const carte = {
     name: valeurs.nom,
-    desc: construireDescription({ auteur: valeurs.auteur, lien, description: valeurs.description }),
+    desc: construireDescription({ auteur: valeurs.auteur, description: valeurs.description }),
     due: valeurs.date ? echeanceParis(valeurs.date) : null,
     idList: colonne.id,
     pos: 'bottom',
+    // Trello joint ce lien à la carte dès sa création, dans le même appel.
+    urlSource: lien,
   };
   if (valeurs.journal === 'oui' && idEtiquetteJournal) carte.idLabels = [idEtiquetteJournal];
   return carte;

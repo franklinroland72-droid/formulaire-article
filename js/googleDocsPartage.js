@@ -1,7 +1,7 @@
 // Lecture du partage réel d'un document Google Docs (Éditeur, Commentateur,
 // Lecteur, privé), sans clé ni compte :
 // la page /edit est demandée sans cookies, comme par un visiteur anonyme.
-import { idDocument, lirePartage, PARTAGE_INCONNU } from './core/googleDocs.js?v=1.0.3';
+import { idDocument, lirePartage, PARTAGE_INCONNU } from './core/googleDocs.js?v=1.0.4';
 
 const DELAI_MS = 10000;
 

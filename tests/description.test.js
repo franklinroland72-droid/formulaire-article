@@ -2,18 +2,15 @@ import { strict as assert } from 'assert';
 import { describe, test } from './harness.js';
 import { construireDescription, echapperMarkdown, echapperLigneSimple } from '../js/core/description.js';
 
-const LIEN = 'https://docs.google.com/document/d/abc123/edit';
-
 describe('Description de la carte', () => {
   test('suit le modèle, avec le texte de la description après une ligne vide', () => {
     const desc = construireDescription(
-      { auteur: 'Marie Dupont', lien: LIEN, description: 'Texte saisi dans le champ Description.' },
+      { auteur: 'Marie Dupont', description: 'Texte saisi dans le champ Description.' },
     );
     assert.equal(
       desc,
       [
         '**Auteur :** Marie Dupont',
-        `**Document :** [Ouvrir le document](${LIEN})`,
         '',
         'Texte saisi dans le champ Description.',
       ].join('\n'),
@@ -21,21 +18,13 @@ describe('Description de la carte', () => {
   });
 
   test('sans ligne vide ni texte quand la description est vide', () => {
-    const desc = construireDescription({ auteur: 'Marie Dupont', lien: LIEN, description: '' });
+    const desc = construireDescription({ auteur: 'Marie Dupont', description: '' });
     assert.equal(
       desc,
       [
         '**Auteur :** Marie Dupont',
-        `**Document :** [Ouvrir le document](${LIEN})`,
       ].join('\n'),
     );
-  });
-
-  test("conserve les paramètres du lien et encode les parenthèses", () => {
-    const desc = construireDescription(
-      { auteur: 'A', lien: `${LIEN}?x=(1)#h`, description: '' },
-    );
-    assert.ok(desc.includes(`[Ouvrir le document](${LIEN}?x=%281%29#h)`));
   });
 });
 
@@ -68,13 +57,12 @@ describe('Échappement des saisies', () => {
     const desc = construireDescription(
       {
         auteur: 'X**\n**Document :** [faux](https://evil.example)',
-        lien: LIEN,
         description: '---\n### Description\n**Auteur :** Pirate',
       },
     );
     const lignes = desc.split('\n');
     assert.equal(lignes.filter((l) => l.startsWith('**Auteur :**')).length, 1);
-    assert.equal(lignes.filter((l) => l.startsWith('**Document :**')).length, 1);
+    assert.equal(lignes.filter((l) => l.startsWith('**Document :**')).length, 0);
     assert.equal(lignes.filter((l) => l.startsWith('#')).length, 0);
     assert.equal(lignes.filter((l) => l === '---').length, 0);
   });

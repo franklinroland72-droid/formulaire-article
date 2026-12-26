@@ -15,9 +15,9 @@ Le formulaire compte quatre champs obligatoires et trois champs optionnels.
 | --- | --- | --- | --- |
 | Nom de l'article | Oui | Texte sur une ligne, 150 caractères max | Titre de la carte |
 | Auteur | Oui | Texte sur une ligne, 100 caractères max | Description, ligne Auteur |
-| Lien du document | Oui | Adresse web | Description, ligne Document |
+| Lien du document | Oui | Adresse web | Pièce jointe de la carte (lien) |
 | Article pour le journal ? | Oui | Deux choix, Oui ou Non, aucun coché par défaut | Étiquette « Journal » si Oui |
-| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, après les lignes Auteur et Document |
+| Description | Non | Texte sur plusieurs lignes, 2 000 caractères max | Description, après la ligne Auteur |
 | Date limite de relecture | Non | Sélecteur de date | Échéance de la carte |
 | Colonne | Non | Liste déroulante des colonnes du tableau, « En écriture » présélectionnée | Colonne où la carte est placée |
 
@@ -68,7 +68,7 @@ Ils ont été vérifiés en décembre 2026 en changeant le partage d'un même do
 
 ## Carte créée
 
-La carte est créée en un seul appel à Trello, avec son titre, sa description, son échéance, sa colonne et, le cas échéant, son étiquette. Soit la carte existe complète, soit elle n'existe pas : aucune carte à moitié remplie n'est possible.
+La carte est créée en un seul appel à Trello, avec son titre, sa description, le lien du document en pièce jointe, son échéance, sa colonne et, le cas échéant, son étiquette. Soit la carte existe complète, soit elle n'existe pas : aucune carte à moitié remplie n'est possible.
 
 | Élément de la carte | Contenu |
 | --- | --- |
@@ -77,6 +77,7 @@ La carte est créée en un seul appel à Trello, avec son titre, sa description,
 | Position | En bas de la colonne |
 | Échéance | Date limite de relecture à 18 h, heure de Paris ; aucune échéance si le champ est vide |
 | Étiquette | « Journal » si l'article est pour le journal ; aucune étiquette sinon |
+| Pièce jointe | Lien du document Google Docs |
 | Description | Générée selon le modèle ci-dessous |
 
 ### Étiquette « Journal »
@@ -87,11 +88,10 @@ Si Trello ne répond pas après la création de l'étiquette, la carte n'est pas
 
 ### Modèle de description
 
-La description est écrite par le code, jamais par le contributeur. Si le champ Description est rempli, son texte suit les lignes Auteur et Document, après une ligne vide, sans titre.
+La description est écrite par le code, jamais par le contributeur. Si le champ Description est rempli, son texte suit la ligne Auteur, après une ligne vide, sans titre.
 
 ```markdown
 **Auteur :** Marie Dupont
-**Document :** [Ouvrir le document](https://docs.google.com/document/d/…/edit)
 
 Texte saisi dans le champ Description.
 ```
@@ -133,7 +133,7 @@ La liste est lue par la bibliothèque Power-Up de Trello : elle ne demande pas d
 
 ## Sécurité et contraintes techniques
 
-- Plan gratuit : aucun champ personnalisé n'est utilisé, car ils sont réservés aux plans payants. Toutes les informations tiennent dans le titre, la description, l'échéance, la colonne et les étiquettes, disponibles sur le plan gratuit.
+- Plan gratuit : aucun champ personnalisé n'est utilisé, car ils sont réservés aux plans payants. Toutes les informations tiennent dans le titre, la description, les pièces jointes, l'échéance, la colonne et les étiquettes, disponibles sur le plan gratuit.
 - Accès : seuls les membres du tableau voient le bouton du formulaire. Chaque membre autorise le Power-Up avec son propre compte Trello, et aucun token partagé n'est stocké.
 - Validation dans le navigateur : les règles s'exécutent chez le membre, sans serveur. Elles guident la saisie sans la verrouiller, car un membre peut toujours créer une carte à la main dans Trello. Cette limite est acceptée.
 - Saisies affichées telles quelles : le texte saisi est inséré dans la description sans être interprété comme du code, pour qu'un contributeur ne puisse pas casser la mise en forme de la carte.

@@ -1,8 +1,8 @@
 // Règles de validation du formulaire. Aucune dépendance au navigateur ni à Trello.
 
-import { ERREURS } from './messages.js?v=1.0.3';
-import { aujourdhuiParis, lireDate } from './dates.js?v=1.0.3';
-import { verifierLienGoogleDocs, LIEN_LECTURE_SEULE, LIEN_PAS_GOOGLE_DOCS } from './googleDocs.js?v=1.0.3';
+import { ERREURS } from './messages.js?v=1.0.4';
+import { aujourdhuiParis, lireDate } from './dates.js?v=1.0.4';
+import { verifierLienGoogleDocs, LIEN_LECTURE_SEULE, LIEN_PAS_GOOGLE_DOCS } from './googleDocs.js?v=1.0.4';
 
 export const LIMITES = Object.freeze({ nom: 150, auteur: 100, description: 2000 });
 export const COLONNE_PAR_DEFAUT = 'En écriture';
